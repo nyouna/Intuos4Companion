@@ -40,9 +40,10 @@ internal static class BluetoothPacket
         }
 
         var power = packet[powerIndex];
-        battery = new BatteryState(BatteryLevels[power & 0x07], (power & 0x08) != 0);
+        // Bit 3 indicates charging, but it keeps toggling while the tablet is plugged in
+        battery = new BatteryState(BatteryLevels[power & 0x07], (power & 0x10) != 0);
         return true;
     }
 }
 
-internal readonly record struct BatteryState(int Level, bool Charging);
+internal readonly record struct BatteryState(int Level, bool PluggedIn);

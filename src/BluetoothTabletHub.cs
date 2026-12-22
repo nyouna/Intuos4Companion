@@ -5,7 +5,7 @@ namespace Intuos4BluetoothBridge;
 /// <summary>
 /// Exposes a bridge for every Bluetooth tablet returned by <paramref name="find"/>.
 /// </summary>
-internal sealed class BridgeHub(Func<IEnumerable<IDeviceEndpoint>> find) : IDeviceHub
+internal sealed class BluetoothTabletHub(Func<IEnumerable<IDeviceEndpoint>> find) : IDeviceHub
 {
     private readonly object _sync = new();
     private IDeviceEndpoint[] _endpoints = [];

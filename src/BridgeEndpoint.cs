@@ -45,6 +45,7 @@ internal sealed class BridgeStream(IDeviceEndpointStream bluetooth) : IDeviceEnd
 {
     private const int LowBattery = 15;
 
+    private readonly ButtonDisplays _displays = new(bluetooth);
     private readonly Queue<byte[]> _pending = new();
     private BatteryState? _battery;
     private bool _loggedUnknown;
@@ -78,12 +79,21 @@ internal sealed class BridgeStream(IDeviceEndpointStream bluetooth) : IDeviceEnd
     {
         // USB "enable tablet mode" (02 02) -> Bluetooth "enable high speed tablet reports" (03 00)
         if (buffer is [0x02, 0x02])
-            buffer = [0x03, 0x00];
-
-        bluetooth.SetFeature(buffer);
+        {
+            bluetooth.SetFeature([0x03, 0x00]);
+            _displays.Start();
+        }
+        else
+        {
+            bluetooth.SetFeature(buffer);
+        }
     }
 
-    public void Dispose() => bluetooth.Dispose();
+    public void Dispose()
+    {
+        _displays.Dispose();
+        bluetooth.Dispose();
+    }
 
     private void UpdateBattery(BatteryState battery)
     {
@@ -91,9 +101,9 @@ internal sealed class BridgeStream(IDeviceEndpointStream bluetooth) : IDeviceEnd
             return;
 
         _battery = battery;
-        Log.Write(BluetoothBridge.Name, $"Battery: {battery.Level}%{(battery.Charging ? " (charging)" : "")}");
+        Log.Write(BluetoothBridge.Name, $"Battery: {battery.Level}%{(battery.PluggedIn ? " (plugged in)" : "")}");
 
-        if (battery.Level <= LowBattery && !battery.Charging)
+        if (battery.Level <= LowBattery && !battery.PluggedIn)
             Log.WriteNotify(BluetoothBridge.Name, $"Tablet battery is low ({battery.Level}%)", LogLevel.Warning);
     }
 }

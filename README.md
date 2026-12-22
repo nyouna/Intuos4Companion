@@ -1,8 +1,12 @@
 # Intuos4 Bluetooth Bridge
 
-An [OpenTabletDriver](https://opentabletdriver.net) plugin that makes the **Wacom Intuos4 Wireless (PTK-540WL)** work over **Bluetooth on macOS**.
+An [OpenTabletDriver](https://opentabletdriver.net) plugin that brings the features of the **Wacom Intuos4 Wireless (PTK-540WL)** to **macOS**:
 
-OpenTabletDriver supports this tablet over USB only. With this plugin it is detected over Bluetooth as the same tablet, so your existing area, pressure and binding settings apply to both connections.
+- **Bluetooth:** OpenTabletDriver supports this tablet over USB only. With this plugin it is detected over Bluetooth as the same tablet, so your existing area, pressure and binding settings apply to both connections.
+- **Button displays:** show a text label next to each of the 8 buttons.
+- **Wacom's button functions:** Show Settings, Precision Mode and Display Toggle.
+- **Wheel modes:** switch between scroll/zoom, layers and brush size with the center button. The ring light shows the active mode.
+- **Battery:** the level is logged, with a notification when it is low.
 
 ## Requirements
 
@@ -33,6 +37,8 @@ OTD=/Applications/OpenTabletDriver.app/Contents/MacOS/OpenTabletDriver.Console
 
 ## Usage
 
+### Bluetooth
+
 1. Unplug the USB cable and turn the tablet on.
 2. Press the tablet's Bluetooth button, then pair or connect it in **System Settings > Bluetooth**.
 3. OpenTabletDriver detects it within a few seconds.
@@ -44,7 +50,48 @@ The console should show something like this. The battery line appears once the t
 [Intuos4 Bluetooth Bridge:Info]  Battery: 70%
 ```
 
-The battery level is logged whenever it changes, and a notification is sent at 15% or below. The tablet only reports eight levels: 1, 15, 30, 45, 60, 70, 85 and 100%.
+The tablet only reports eight levels: 1, 15, 30, 45, 60, 70, 85 and 100%. A notification is sent at 15% or below, unless it is plugged in.
+
+### Button displays
+
+In the **Tools** tab, select **Intuos4 Bluetooth Bridge** and type a label for each button, counted from the top. Labels that are too wide are split into two lines, then made smaller. Symbols such as `⌘Z` work too. The brightness can be set from 0 to 15.
+
+Labels only change what is displayed, the function of each button is set in the bindings. They are only sent over Bluetooth.
+
+### Button and wheel functions
+
+These can be selected as bindings, next to those included in OpenTabletDriver:
+
+| Binding | Function |
+| --- | --- |
+| Intuos4: Show Settings | Opens OpenTabletDriver |
+| Intuos4: Precision Mode | Slows down the cursor while held, to 25% by default. Requires Absolute Mode. |
+| Intuos4: Display Toggle | Switches between the configured display area and each display, until settings are applied again. Requires Absolute Mode. |
+| Intuos4: Next Wheel Mode | Switches the wheel mode, for the center button of the wheel |
+| Intuos4: Wheel Action | Performs the action of the current wheel mode. Assign it to both rotations, each with the matching direction. |
+
+| Wheel mode | Clockwise | Counterclockwise |
+| --- | --- | --- |
+| Scroll/zoom | Scroll down, or zoom in (⌘=) | Scroll up, or zoom out (⌘-) |
+| Layers | Layer above (⌥]) | Layer below (⌥[) |
+| Brush size | Larger (]) | Smaller ([) |
+
+The first mode zooms in graphics applications, such as Photoshop, Illustrator, Affinity, Krita and Figma, and scrolls in all others. The shortcuts are those of Photoshop.
+
+### Wacom's default layout
+
+To get close to the defaults of Wacom's driver, from top to bottom:
+
+| Button | Wacom default | Binding |
+| --- | --- | --- |
+| 1 | Show Settings | Intuos4: Show Settings |
+| 2 | Radial Menu | Not available |
+| 3 | Precision Mode | Intuos4: Precision Mode |
+| 4 | Display Toggle | Intuos4: Display Toggle |
+| 5 | Shift | Key Binding: `Shift` |
+| 6 | Ctrl/Cmd | Key Binding: `Application` |
+| 7 | Alt/Opt | Key Binding: `Alt` |
+| 8 | Pan/Scroll | Key Binding: `Space`, which pans in most graphics applications |
 
 ## Troubleshooting
 
@@ -58,7 +105,8 @@ The battery level is logged whenever it changes, and a notification is sent at 1
 ## Limitations
 
 - Only macOS and the PTK-540WL are supported.
-- The displays and lights of the tablet are not controlled.
+- Labels are not sent over USB.
+- Wacom's Radial Menu and the canvas rotation mode of the wheel are not available.
 
 ## How it works
 
@@ -73,9 +121,11 @@ Three things prevent OpenTabletDriver from using the tablet over Bluetooth:
    | `0x03` | 22 bytes | ID, 2 × 10 byte USB report, power status |
    | `0x04` | 32 bytes | ID, 3 × 10 byte USB report, power status |
 
-   In the power status, bits 0-2 are the battery level and bit 3 is set while charging. These packets are enabled with the feature report `03 00`, instead of `02 02` over USB.
+   In the power status, bits 0-2 are the battery level and bit 4 is set while plugged in. Bit 3 indicates charging, but keeps toggling. These packets are enabled with the feature report `03 00`, instead of `02 02` over USB.
 
 The plugin adds a device hub that checks for the tablet every 2 seconds. It exposes it as a USB PTK-540WL and unpacks the packets into individual USB reports, leaving the rest to OpenTabletDriver's own configuration and parser.
+
+Each button display has 64 × 32 pixels in black and white. An image is sent as four feature reports `26` with 64 bytes each, between `21 01` and `21 00`. Every two lines take 16 bytes, from right to left: each byte covers 4 columns, with 2 bits per column for the upper and lower pixel, starting from the lowest bits. This was determined from what a real tablet displays, and differs from the bit order in the [Linux documentation](https://github.com/torvalds/linux/blob/master/Documentation/ABI/testing/sysfs-driver-wacom).
 
 The packet format is documented by the [Linux kernel driver](https://github.com/torvalds/linux/blob/master/drivers/hid/wacom_wac.c) (`wacom_intuos_bt_irq`).
 

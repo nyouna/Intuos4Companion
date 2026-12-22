@@ -31,7 +31,7 @@ public class BridgeTests
     {
         var device = new FakeEndpoint();
         using var driver = CreateDriver(new FakeHub());
-        var hub = new BridgeHub(() => [device]);
+        var hub = new BluetoothTabletHub(() => [device]);
         driver.CompositeDeviceHub.ConnectDeviceHub(hub);
         hub.Refresh();
         Thread.Sleep(100);
@@ -61,7 +61,7 @@ public class BridgeTests
         IDeviceEndpoint[] connected = [];
         using var driver = CreateDriver(new FakeHub());
         var root = driver.CompositeDeviceHub;
-        var hub = new BridgeHub(() => connected);
+        var hub = new BluetoothTabletHub(() => connected);
         root.ConnectDeviceHub(hub);
         hub.Refresh();
         var additions = 0;
@@ -105,12 +105,115 @@ public class BridgeTests
         }
     }
 
+    [Theory]
+    [InlineData(63, 0, 0, 0x01)] // right to left
+    [InlineData(63, 1, 0, 0x02)] // the line below is the next bit
+    [InlineData(62, 0, 0, 0x04)]
+    [InlineData(60, 1, 0, 0x80)]
+    [InlineData(59, 0, 1, 0x01)] // 4 columns per byte
+    [InlineData(0, 0, 15, 0x40)]
+    [InlineData(63, 2, 16, 0x01)] // 16 bytes per two lines
+    [InlineData(0, 31, 255, 0x80)]
+    public void ButtonImage_UsesTheLayoutOfTheTablet(int x, int y, int index, byte value)
+    {
+        var expected = new byte[ButtonImage.EncodedLength];
+        expected[index] = value;
+        Assert.Equal(expected, new ButtonImage { [x, y] = true }.Encode());
+    }
+
+    [Fact]
+    public async Task ButtonDisplays_SendLabelsAndOnlyUpdateChanges()
+    {
+        var device = new FakeEndpoint();
+        string[] labels = ["Undo", "", "", "", "", "", "", ""];
+        try
+        {
+            DisplaySettings.Current = new DisplaySettings(labels, 7);
+            using var stream = new BridgeEndpoint(device).Open();
+            stream.SetFeature([0x02, 0x02]);
+            await Task.Delay(1000);
+
+            var sent = device.Stream.Features.ToArray();
+            Assert.Equal(2 + 8 * 6, sent.Length); // mode, brightness, 8 x (start, 4 chunks, stop)
+            Assert.Equal([0x03, 0x00], sent[0]);
+            Assert.Equal([0x20, 0x04, 10, 20, 7, 0, 0, 0, 0], sent[1]);
+            Assert.Equal([0x21, 1], sent[2]);
+            Assert.All(sent[3..7], (f, i) => Assert.True(f.Length == 67 && f[0] == 0x26 && f[1] == 0 && f[2] == i));
+            Assert.Contains(sent[3..7], f => f[3..].Any(b => b != 0));
+            Assert.Equal([0x21, 0], sent[7]);
+
+            DisplaySettings.Current = new DisplaySettings(["Undo", "", "", "Brush", "", "", "", ""], 7);
+            await Task.Delay(500);
+            var update = device.Stream.Features.Skip(sent.Length).ToArray();
+            Assert.Equal(6, update.Length);
+            Assert.Equal(3, update[1][1]);
+        }
+        finally
+        {
+            DisplaySettings.Current = new DisplaySettings(Enumerable.Repeat("", 8).ToArray(), 10);
+        }
+    }
+
+    [Theory]
+    [InlineData("Undo")]
+    [InlineData("Zoom in")]
+    [InlineData("⌘Z")]
+    [InlineData("Brush size up")]
+    [InlineData("Transformation")]
+    public void Label_IsRenderedInsideTheDisplay(string text)
+    {
+        var image = LabelRenderer.Render(text);
+        var output = new System.Text.StringBuilder(text + "\n");
+        var lit = 0;
+        for (var y = 0; y < ButtonImage.Height; y++, output.AppendLine())
+            for (var x = 0; x < ButtonImage.Width; x++)
+            {
+                output.Append(image[x, y] ? '#' : '.');
+                lit += image[x, y] ? 1 : 0;
+            }
+        Console.WriteLine(output);
+        Assert.InRange(lit, 25, ButtonImage.Width * ButtonImage.Height / 2);
+    }
+
+    /// <summary>Updating the plugin in a running OpenTabletDriver leaves the previous version loaded.</summary>
+    [Fact]
+    public async Task LiveUpdate_OnlyKeepsTheLatestHub()
+    {
+        using var driver = CreateDriver(new FakeHub());
+        var root = driver.CompositeDeviceHub;
+        Type? latest = null;
+
+        for (var i = 0; i < 3; i++)
+        {
+            var context = new System.Runtime.Loader.AssemblyLoadContext($"Version {i}");
+            latest = context.LoadFromAssemblyPath(typeof(BluetoothBridge).Assembly.Location).GetType(typeof(BluetoothBridge).FullName!)!;
+            var tool = Activator.CreateInstance(latest)!;
+            latest.GetProperty(nameof(BluetoothBridge.Driver))!.SetValue(tool, driver);
+            Assert.True((bool)latest.GetMethod(nameof(BluetoothBridge.Initialize))!.Invoke(tool, null)!);
+            await Task.Delay(1500);
+        }
+
+        await Task.Delay(4500); // several rounds of all timers
+        var hub = Assert.Single(root.DeviceHubs, h => h is not FakeHub);
+        Assert.Equal(latest!.Assembly, hub.GetType().Assembly);
+    }
+
     [Fact]
     public void ShortPacket_HasTwoReports()
     {
-        Assert.True(BluetoothPacket.TryUnpack([0x03, .. Pen, .. Aux, 0x0B], out var reports, out var battery));
+        Assert.True(BluetoothPacket.TryUnpack([0x03, .. Pen, .. Aux, 0x9B], out var reports, out var battery));
         Assert.Equal([Pen, Aux], reports);
         Assert.Equal(new BatteryState(45, true), battery);
+    }
+
+    [Fact]
+    public void Battery_IgnoresTogglingChargingBit()
+    {
+        // Alternating values sent by the real tablet while plugged in
+        Assert.True(BluetoothPacket.TryUnpack([0x04, .. Pen, .. Pen, .. Pen, 0x94], out _, out var first));
+        Assert.True(BluetoothPacket.TryUnpack([0x04, .. Pen, .. Pen, .. Pen, 0x9C], out _, out var second));
+        Assert.Equal(new BatteryState(60, true), first);
+        Assert.Equal(first, second);
     }
 
     [Theory]
