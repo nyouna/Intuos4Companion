@@ -11,6 +11,6 @@
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
     <PackageReference Include="OpenTabletDriver" Version="0.6.8.1" />
-    <ProjectReference Include="../src/Intuos4BluetoothBridge.csproj" />
+    <ProjectReference Include="../src/Intuos4Companion.csproj" />
   </ItemGroup>
 </Project>

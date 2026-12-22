@@ -1,7 +1,7 @@
 using OpenTabletDriver.Plugin;
 using OpenTabletDriver.Plugin.Devices;
 
-namespace Intuos4BluetoothBridge;
+namespace Intuos4Companion;
 
 /// <summary>
 /// Presents the tablet's Bluetooth endpoint as its USB counterpart, so that the tablet
@@ -25,7 +25,7 @@ internal sealed class BridgeEndpoint(IDeviceEndpoint bluetooth) : IDeviceEndpoin
     public string? SerialNumber => bluetooth.SerialNumber;
 
     // Has to differ from the wrapped endpoint, OpenTabletDriver compares endpoints by path
-    public string DevicePath { get; } = bluetooth.DevicePath + "#Intuos4BluetoothBridge";
+    public string DevicePath { get; } = bluetooth.DevicePath + "#Intuos4Companion";
     public bool CanOpen => bluetooth.CanOpen;
     public IDictionary<string, string> DeviceAttributes => bluetooth.DeviceAttributes;
 
@@ -67,7 +67,7 @@ internal sealed class BridgeStream(IDeviceEndpointStream bluetooth) : IDeviceEnd
             else if (!_loggedUnknown)
             {
                 _loggedUnknown = true;
-                Log.Write(BluetoothBridge.Name, $"Ignoring unknown packet: {BitConverter.ToString(packet)}", LogLevel.Warning);
+                Log.Write(CompanionTool.Name, $"Ignoring unknown packet: {BitConverter.ToString(packet)}", LogLevel.Warning);
             }
         }
     }
@@ -101,9 +101,9 @@ internal sealed class BridgeStream(IDeviceEndpointStream bluetooth) : IDeviceEnd
             return;
 
         _battery = battery;
-        Log.Write(BluetoothBridge.Name, $"Battery: {battery.Level}%{(battery.PluggedIn ? " (plugged in)" : "")}");
+        Log.Write(CompanionTool.Name, $"Battery: {battery.Level}%{(battery.PluggedIn ? " (plugged in)" : "")}");
 
         if (battery.Level <= LowBattery && !battery.PluggedIn)
-            Log.WriteNotify(BluetoothBridge.Name, $"Tablet battery is low ({battery.Level}%)", LogLevel.Warning);
+            Log.WriteNotify(CompanionTool.Name, $"Tablet battery is low ({battery.Level}%)", LogLevel.Warning);
     }
 }

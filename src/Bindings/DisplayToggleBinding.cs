@@ -4,7 +4,7 @@ using OpenTabletDriver.Plugin.DependencyInjection;
 using OpenTabletDriver.Plugin.Platform.Display;
 using OpenTabletDriver.Plugin.Tablet;
 
-namespace Intuos4BluetoothBridge.Bindings;
+namespace Intuos4Companion.Bindings;
 
 [PluginName("Intuos4: Display Toggle"), SupportedPlatform(PluginPlatform.MacOS)]
 public sealed class DisplayToggleBinding : IStateBinding

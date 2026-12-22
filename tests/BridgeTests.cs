@@ -7,7 +7,7 @@ using OpenTabletDriver.Plugin.Devices;
 using OpenTabletDriver.Plugin.Tablet;
 using Xunit;
 
-namespace Intuos4BluetoothBridge.Tests;
+namespace Intuos4Companion.Tests;
 
 public class BridgeTests
 {
@@ -186,10 +186,10 @@ public class BridgeTests
         for (var i = 0; i < 3; i++)
         {
             var context = new System.Runtime.Loader.AssemblyLoadContext($"Version {i}");
-            latest = context.LoadFromAssemblyPath(typeof(BluetoothBridge).Assembly.Location).GetType(typeof(BluetoothBridge).FullName!)!;
+            latest = context.LoadFromAssemblyPath(typeof(CompanionTool).Assembly.Location).GetType(typeof(CompanionTool).FullName!)!;
             var tool = Activator.CreateInstance(latest)!;
-            latest.GetProperty(nameof(BluetoothBridge.Driver))!.SetValue(tool, driver);
-            Assert.True((bool)latest.GetMethod(nameof(BluetoothBridge.Initialize))!.Invoke(tool, null)!);
+            latest.GetProperty(nameof(CompanionTool.Driver))!.SetValue(tool, driver);
+            Assert.True((bool)latest.GetMethod(nameof(CompanionTool.Initialize))!.Invoke(tool, null)!);
             await Task.Delay(1500);
         }
 

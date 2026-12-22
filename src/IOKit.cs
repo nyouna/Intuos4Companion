@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace Intuos4BluetoothBridge;
+namespace Intuos4Companion;
 
 internal static unsafe partial class IOKit
 {

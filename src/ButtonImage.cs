@@ -1,4 +1,4 @@
-namespace Intuos4BluetoothBridge;
+namespace Intuos4Companion;
 
 /// <summary>
 /// A black and white image for one of the button displays.

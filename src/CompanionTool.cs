@@ -5,13 +5,15 @@ using OpenTabletDriver.Plugin.Components;
 using OpenTabletDriver.Plugin.DependencyInjection;
 using OpenTabletDriver.Plugin.Devices;
 
-namespace Intuos4BluetoothBridge;
+namespace Intuos4Companion;
 
 [PluginName(Name), SupportedPlatform(PluginPlatform.MacOS)]
-public sealed class BluetoothBridge : ITool
+public sealed class CompanionTool : ITool
 {
-    public const string Name = "Intuos4 Bluetooth Bridge";
-    private const string ActiveHubKey = "Intuos4BluetoothBridge.ActiveHub";
+    public const string Name = "Intuos4 Companion";
+    // Name of the plugin up to version 1.2.0. The key is still the same, to take over from it.
+    private const string PreviousName = "Intuos4BluetoothBridge";
+    private const string ActiveHubKey = PreviousName + ".ActiveHub";
 
     // OpenTabletDriver recreates every tool each time settings are applied, which includes each
     // tablet detection. The hub has to outlive the tool: reconnecting it would trigger another
@@ -109,5 +111,6 @@ public sealed class BluetoothBridge : ITool
     }
 
     private static bool IsFromThisPlugin(IDeviceHub hub)
-        => hub.GetType().Assembly.GetName().Name == typeof(BluetoothBridge).Assembly.GetName().Name;
+        => hub.GetType().Assembly.GetName().Name is var name
+            && (name == typeof(CompanionTool).Assembly.GetName().Name || name == PreviousName);
 }

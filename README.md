@@ -1,4 +1,4 @@
-# Intuos4 Bluetooth Bridge
+# Intuos4 Companion
 
 An [OpenTabletDriver](https://opentabletdriver.net) plugin that brings the features of the **Wacom Intuos4 Wireless (PTK-540WL)** to **macOS**:
 
@@ -18,9 +18,9 @@ Tested on an Apple silicon Mac (Darwin 27.3.0) with OpenTabletDriver 0.6.8.1.
 
 ## Installation
 
-1. Download `Intuos4BluetoothBridge.zip` from the [latest release](https://github.com/nyouna/Intuos4BluetoothBridge/releases/latest).
+1. Download `Intuos4Companion.zip` from the [latest release](https://github.com/nyouna/Intuos4Companion/releases/latest).
 2. In OpenTabletDriver, open the Plugin Manager, choose **Install plugin...** and select the zip file.
-3. In the **Tools** tab, select **Intuos4 Bluetooth Bridge** and tick **Enable**.
+3. In the **Tools** tab, select **Intuos4 Companion** and tick **Enable**.
 4. Click **Save**, then **Apply**.
 
 <details>
@@ -28,12 +28,27 @@ Tested on an Apple silicon Mac (Darwin 27.3.0) with OpenTabletDriver 0.6.8.1.
 
 ```sh
 OTD=/Applications/OpenTabletDriver.app/Contents/MacOS/OpenTabletDriver.Console
-"$OTD" installplugin "$PWD/Intuos4BluetoothBridge.zip"
-"$OTD" enabletools Intuos4BluetoothBridge.BluetoothBridge
+"$OTD" installplugin "$PWD/Intuos4Companion.zip"
+"$OTD" enabletools Intuos4Companion.CompanionTool
 "$OTD" save-defaults
 ```
 
 </details>
+
+### Updating from Intuos4 Bluetooth Bridge
+
+This plugin was called *Intuos4 Bluetooth Bridge* up to version 1.2.0. Its settings and bindings are not carried over automatically. Either set them up again, or convert them:
+
+1. Install Intuos4 Companion, then quit OpenTabletDriver.
+2. Run the following in a terminal. It keeps a backup of the settings next to the original file.
+
+   ```sh
+   cd ~/Library/Application\ Support/OpenTabletDriver
+   sed -i .bak -e 's/Intuos4BluetoothBridge\.BluetoothBridge/Intuos4Companion.CompanionTool/' \
+               -e 's/Intuos4BluetoothBridge\./Intuos4Companion./' settings.json
+   ```
+
+3. Start OpenTabletDriver and uninstall *Intuos4BluetoothBridge* in the Plugin Manager.
 
 ## Usage
 
@@ -47,14 +62,14 @@ The console should show something like this. The battery line appears once the t
 
 ```
 [Detect:Info]                    Found tablet 'Wacom PTK-540WL'
-[Intuos4 Bluetooth Bridge:Info]  Battery: 70%
+[Intuos4 Companion:Info]  Battery: 70%
 ```
 
 The tablet only reports eight levels: 1, 15, 30, 45, 60, 70, 85 and 100%. A notification is sent at 15% or below, unless it is plugged in.
 
 ### Button displays
 
-In the **Tools** tab, select **Intuos4 Bluetooth Bridge** and type a label for each button, counted from the top. Labels that are too wide are split into two lines, then made smaller. Symbols such as `⌘Z` work too. The brightness can be set from 0 to 15.
+In the **Tools** tab, select **Intuos4 Companion** and type a label for each button, counted from the top. Labels that are too wide are split into two lines, then made smaller. Symbols such as `⌘Z` work too. The brightness can be set from 0 to 15.
 
 Labels only change what is displayed, the function of each button is set in the bindings. They are only sent over Bluetooth.
 
@@ -134,7 +149,7 @@ The packet format is documented by the [Linux kernel driver](https://github.com/
 Requires the .NET SDK 10 or later.
 
 ```sh
-./build.sh          # creates dist/Intuos4BluetoothBridge.zip
+./build.sh          # creates dist/Intuos4Companion.zip
 dotnet test tests   # also checks the real tablet if it is connected over Bluetooth
 ```
 

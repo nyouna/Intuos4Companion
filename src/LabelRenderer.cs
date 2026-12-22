@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace Intuos4BluetoothBridge;
+namespace Intuos4Companion;
 
 /// <summary>
 /// Draws button labels using CoreText in a small, thin font, on one or two lines.

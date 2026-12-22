@@ -2,7 +2,7 @@ using System.Collections.Concurrent;
 using System.Runtime.InteropServices;
 using OpenTabletDriver.Plugin.Devices;
 
-namespace Intuos4BluetoothBridge;
+namespace Intuos4Companion;
 
 /// <summary>
 /// The tablet's raw Bluetooth HID device, accessed through IOKit.

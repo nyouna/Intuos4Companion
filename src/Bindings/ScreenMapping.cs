@@ -6,7 +6,7 @@ using OpenTabletDriver.Plugin.Output;
 using OpenTabletDriver.Plugin.Platform.Display;
 using OpenTabletDriver.Plugin.Tablet;
 
-namespace Intuos4BluetoothBridge.Bindings;
+namespace Intuos4Companion.Bindings;
 
 /// <summary>
 /// Temporary changes to the display area of an output mode. OpenTabletDriver creates a new output
@@ -35,7 +35,7 @@ internal sealed class ScreenMapping
         if (mode is AbsoluteOutputMode { Output: not null } absolute)
             return Get(absolute);
 
-        Log.Write(BluetoothBridge.Name, "Precision Mode and Display Toggle require Absolute Mode.", LogLevel.Warning);
+        Log.Write(CompanionTool.Name, "Precision Mode and Display Toggle require Absolute Mode.", LogLevel.Warning);
         return null;
     }
 
@@ -55,7 +55,7 @@ internal sealed class ScreenMapping
 
         _index = (_index + 1) % areas.Length;
         _mode.Output = areas[_index];
-        Log.Write(BluetoothBridge.Name, $"Display area: {_mode.Output}");
+        Log.Write(CompanionTool.Name, $"Display area: {_mode.Output}");
     }
 
     /// <summary>Shrinks the area around the cursor, without moving the cursor.</summary>

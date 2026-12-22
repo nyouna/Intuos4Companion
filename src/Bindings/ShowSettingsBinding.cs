@@ -3,7 +3,7 @@ using OpenTabletDriver.Plugin;
 using OpenTabletDriver.Plugin.Attributes;
 using OpenTabletDriver.Plugin.Tablet;
 
-namespace Intuos4BluetoothBridge.Bindings;
+namespace Intuos4Companion.Bindings;
 
 [PluginName("Intuos4: Show Settings"), SupportedPlatform(PluginPlatform.MacOS)]
 public sealed class ShowSettingsBinding : IStateBinding

@@ -1,4 +1,4 @@
-namespace Intuos4BluetoothBridge;
+namespace Intuos4Companion;
 
 /// <summary>
 /// Bluetooth framing of the Intuos4 Wireless (PTK-540WL), as documented by the Linux

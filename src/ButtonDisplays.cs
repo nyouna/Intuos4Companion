@@ -1,7 +1,7 @@
 using OpenTabletDriver.Plugin;
 using OpenTabletDriver.Plugin.Devices;
 
-namespace Intuos4BluetoothBridge;
+namespace Intuos4Companion;
 
 internal sealed record DisplaySettings(IReadOnlyList<string> Labels, int Brightness)
 {
@@ -83,7 +83,7 @@ internal sealed class ButtonDisplays(IDeviceEndpointStream bluetooth) : IDisposa
             }
             catch (Exception ex)
             {
-                Log.Write(BluetoothBridge.Name, $"Unable to update the button displays: {ex.Message}", LogLevel.Warning);
+                Log.Write(CompanionTool.Name, $"Unable to update the button displays: {ex.Message}", LogLevel.Warning);
             }
         }
     });
@@ -116,7 +116,7 @@ internal sealed class ButtonDisplays(IDeviceEndpointStream bluetooth) : IDisposa
         }
 
         if (updated > 0)
-            Log.Write(BluetoothBridge.Name, $"Updated {updated} button displays.");
+            Log.Write(CompanionTool.Name, $"Updated {updated} button displays.");
     }
 
     private void SendImage(int button, byte[] image)

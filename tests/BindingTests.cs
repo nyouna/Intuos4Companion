@@ -1,5 +1,5 @@
 using System.Numerics;
-using Intuos4BluetoothBridge.Bindings;
+using Intuos4Companion.Bindings;
 using OpenTabletDriver.Plugin;
 using OpenTabletDriver.Plugin.Output;
 using OpenTabletDriver.Plugin.Platform.Display;
@@ -7,7 +7,7 @@ using OpenTabletDriver.Plugin.Platform.Keyboard;
 using OpenTabletDriver.Plugin.Platform.Pointer;
 using Xunit;
 
-namespace Intuos4BluetoothBridge.Tests;
+namespace Intuos4Companion.Tests;
 
 public class BindingTests
 {

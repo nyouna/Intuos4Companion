@@ -1,6 +1,6 @@
 using OpenTabletDriver.Plugin.Devices;
 
-namespace Intuos4BluetoothBridge;
+namespace Intuos4Companion;
 
 /// <summary>
 /// Exposes a bridge for every Bluetooth tablet returned by <paramref name="find"/>.

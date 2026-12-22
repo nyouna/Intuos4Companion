@@ -5,7 +5,7 @@ using OpenTabletDriver.Plugin.Platform.Keyboard;
 using OpenTabletDriver.Plugin.Platform.Pointer;
 using OpenTabletDriver.Plugin.Tablet;
 
-namespace Intuos4BluetoothBridge.Bindings;
+namespace Intuos4Companion.Bindings;
 
 internal enum WheelMode
 {
@@ -23,7 +23,7 @@ public sealed class NextWheelModeBinding : IStateBinding
     {
         Current = (WheelMode)(((int)Current + 1) % Enum.GetValues<WheelMode>().Length);
         DisplaySettings.RingLight = (int)Current;
-        Log.Write(BluetoothBridge.Name, $"Wheel mode: {Current}");
+        Log.Write(CompanionTool.Name, $"Wheel mode: {Current}");
     }
 
     public void Release(TabletReference tablet, IDeviceReport report)
