@@ -1,0 +1,41 @@
+namespace Intuos4Companion.Bindings;
+
+/// <summary>The choices for each mode of the wheel, as shown in the settings.</summary>
+internal static class WheelPresets
+{
+    public const string ScrollOrZoom = "Scroll, or zoom in graphics apps";
+    public const string Layers = "Layers (Photoshop)";
+    public const string BrushSize = "Brush size";
+    public const string Custom = "Custom keys";
+    public const string Off = "Off";
+
+    private static readonly (string Name, WheelMode Mode)[] Presets =
+    [
+        (ScrollOrZoom, new(WheelMode.ScrollOrZoom, WheelMode.ScrollOrZoom, "Scroll / Zoom")),
+        ("Scroll", new(WheelMode.ScrollDown, WheelMode.ScrollUp, "Scroll")),
+        ("Zoom", new("Application+Equal", "Application+Minus", "Zoom")),
+        (BrushSize, new("RightBracket", "LeftBracket", "Brush Size")),
+        ("Brush hardness (Photoshop)", new("Shift+RightBracket", "Shift+LeftBracket", "Brush Hardness")),
+        (Layers, new("Alt+RightBracket", "Alt+LeftBracket", "Layers")),
+        ("Canvas rotation (Krita)", new("D6", "D4", "Canvas Rotation")),
+        ("Undo and redo", new("Shift+Application+Z", "Application+Z", "Undo / Redo")),
+        ("Switch tabs", new("Control+Tab", "Control+Shift+Tab", "Switch Tabs")),
+        ("Volume", new("VolumeUp", "VolumeDown", "Volume"))
+    ];
+
+    public static IEnumerable<string> Names => [.. Presets.Select(p => p.Name), Custom, Off];
+
+    /// <param name="name">The name of the preset.</param>
+    /// <param name="clockwise">Keys entered for this mode, used by <see cref="Custom"/> only.</param>
+    /// <param name="counterclockwise">Keys entered for this mode, used by <see cref="Custom"/> only.</param>
+    public static WheelMode Get(string? name, string? clockwise, string? counterclockwise)
+    {
+        if (name == Custom)
+            return new WheelMode(clockwise ?? string.Empty, counterclockwise ?? string.Empty, GetLabel(clockwise, counterclockwise));
+
+        return Presets.FirstOrDefault(p => p.Name == name).Mode ?? new WheelMode(WheelMode.None, WheelMode.None, Off);
+    }
+
+    private static string GetLabel(params string?[] actions)
+        => string.Join(" / ", actions.Where(a => !WheelMode.IsNone(a)).Select(a => ButtonLabels.FromKeys(string.Join('+', KeyShortcut.Parse(a)))));
+}

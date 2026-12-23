@@ -1,3 +1,4 @@
+using Intuos4Companion.Bindings;
 using OpenTabletDriver;
 using OpenTabletDriver.Plugin;
 using OpenTabletDriver.Plugin.Attributes;
@@ -13,6 +14,7 @@ public sealed class CompanionTool : ITool
     public const string Name = "Intuos4 Companion";
     // Name of the plugin up to version 1.2.0. The key is still the same, to take over from it.
     private const string PreviousName = "Intuos4BluetoothBridge";
+    private const string TabletName = "Wacom PTK-540WL";
     private const string ActiveHubKey = PreviousName + ".ActiveHub";
 
     // OpenTabletDriver recreates every tool each time settings are applied, which includes each
@@ -24,33 +26,59 @@ public sealed class CompanionTool : ITool
     [Resolved]
     public IDriver? Driver { get; set; }
 
-    private const string LabelToolTip =
-        "Text shown on the display next to this button, counted from the top.\n" +
-        "Long labels are split into two lines. Only updated over Bluetooth.";
+    private const string WheelToolTip =
+        "What turning the wheel does while this segment of the ring light is on.\n" +
+        "Press the center button to show the modes, and again to select the next one. Those set to Off are skipped.";
 
-    [Property("Button 1 Label"), ToolTip(LabelToolTip)]
-    public string Label1 { get; set; } = string.Empty;
+    private const string KeysPlaceholder = "Only for " + WheelPresets.Custom + ", e.g. ⌘Z or Cmd+Z";
 
-    [Property("Button 2 Label"), ToolTip(LabelToolTip)]
-    public string Label2 { get; set; } = string.Empty;
+    private const string KeysToolTip =
+        "Only used if the wheel mode above is set to " + WheelPresets.Custom + ".\n" +
+        "Enter a shortcut such as ⌘Z, Cmd+Z or shift cmd z. Also accepts the key names of Multi-Key Binding.";
 
-    [Property("Button 3 Label"), ToolTip(LabelToolTip)]
-    public string Label3 { get; set; } = string.Empty;
+    public static IEnumerable<string> WheelModeNames => WheelPresets.Names;
 
-    [Property("Button 4 Label"), ToolTip(LabelToolTip)]
-    public string Label4 { get; set; } = string.Empty;
+    [Property("Wheel Mode 1"), DefaultPropertyValue(WheelPresets.ScrollOrZoom), PropertyValidated(nameof(WheelModeNames)), ToolTip(WheelToolTip)]
+    public string Wheel1 { get; set; } = WheelPresets.ScrollOrZoom;
 
-    [Property("Button 5 Label"), ToolTip(LabelToolTip)]
-    public string Label5 { get; set; } = string.Empty;
+    [Property("↳ Mode 1 Clockwise"), PropertyUnvalidatedStringPlaceholder(KeysPlaceholder), ToolTip(KeysToolTip)]
+    public string Wheel1Clockwise { get; set; } = string.Empty;
 
-    [Property("Button 6 Label"), ToolTip(LabelToolTip)]
-    public string Label6 { get; set; } = string.Empty;
+    [Property("↳ Mode 1 Counterclockwise"), PropertyUnvalidatedStringPlaceholder(KeysPlaceholder), ToolTip(KeysToolTip)]
+    public string Wheel1Counterclockwise { get; set; } = string.Empty;
 
-    [Property("Button 7 Label"), ToolTip(LabelToolTip)]
-    public string Label7 { get; set; } = string.Empty;
+    [Property("Wheel Mode 2"), DefaultPropertyValue(WheelPresets.Layers), PropertyValidated(nameof(WheelModeNames)), ToolTip(WheelToolTip)]
+    public string Wheel2 { get; set; } = WheelPresets.Layers;
 
-    [Property("Button 8 Label"), ToolTip(LabelToolTip)]
-    public string Label8 { get; set; } = string.Empty;
+    [Property("↳ Mode 2 Clockwise"), PropertyUnvalidatedStringPlaceholder(KeysPlaceholder), ToolTip(KeysToolTip)]
+    public string Wheel2Clockwise { get; set; } = string.Empty;
+
+    [Property("↳ Mode 2 Counterclockwise"), PropertyUnvalidatedStringPlaceholder(KeysPlaceholder), ToolTip(KeysToolTip)]
+    public string Wheel2Counterclockwise { get; set; } = string.Empty;
+
+    [Property("Wheel Mode 3"), DefaultPropertyValue(WheelPresets.BrushSize), PropertyValidated(nameof(WheelModeNames)), ToolTip(WheelToolTip)]
+    public string Wheel3 { get; set; } = WheelPresets.BrushSize;
+
+    [Property("↳ Mode 3 Clockwise"), PropertyUnvalidatedStringPlaceholder(KeysPlaceholder), ToolTip(KeysToolTip)]
+    public string Wheel3Clockwise { get; set; } = string.Empty;
+
+    [Property("↳ Mode 3 Counterclockwise"), PropertyUnvalidatedStringPlaceholder(KeysPlaceholder), ToolTip(KeysToolTip)]
+    public string Wheel3Counterclockwise { get; set; } = string.Empty;
+
+    [Property("Wheel Mode 4"), DefaultPropertyValue(WheelPresets.Off), PropertyValidated(nameof(WheelModeNames)), ToolTip(WheelToolTip)]
+    public string Wheel4 { get; set; } = WheelPresets.Off;
+
+    [Property("↳ Mode 4 Clockwise"), PropertyUnvalidatedStringPlaceholder(KeysPlaceholder), ToolTip(KeysToolTip)]
+    public string Wheel4Clockwise { get; set; } = string.Empty;
+
+    [Property("↳ Mode 4 Counterclockwise"), PropertyUnvalidatedStringPlaceholder(KeysPlaceholder), ToolTip(KeysToolTip)]
+    public string Wheel4Counterclockwise { get; set; } = string.Empty;
+
+    [SliderProperty("Show Wheel Modes For", 0f, 60f, 3f), DefaultPropertyValue(3f), Unit("seconds"),
+     ToolTip("Pressing the center button shows the wheel modes on the displays above it, for this long.\n" +
+             "Press it again during this time to select the next mode.\n" +
+             "Set this to 0 to switch modes directly, without showing them.")]
+    public float ShowWheelMode { get; set; } = 3f;
 
     [SliderProperty("Display Brightness", 0f, 15f, 10f), DefaultPropertyValue(10f),
      ToolTip("Brightness of the button displays, from 0 to 15.")]
@@ -58,9 +86,24 @@ public sealed class CompanionTool : ITool
 
     public bool Initialize()
     {
-        DisplaySettings.Current = new DisplaySettings(
-            [Label1 ?? "", Label2 ?? "", Label3 ?? "", Label4 ?? "", Label5 ?? "", Label6 ?? "", Label7 ?? "", Label8 ?? ""],
-            (int)Math.Clamp(DisplayBrightness, 0f, 15f));
+        // Settings are applied to the output mode before the tools, so its bindings are already up to date.
+        // Keep the current labels while the tablet is not connected.
+        var mode = (Driver as Driver)?.InputDevices.FirstOrDefault(t => t.Properties.Name == TabletName)?.OutputMode;
+        if (mode != null)
+        {
+            DisplaySettings.Configure(
+                ButtonLabels.GetBindings(mode, DisplaySettings.Count).Select(ButtonLabels.FromBinding).ToArray(),
+                (int)Math.Clamp(DisplayBrightness, 0f, 15f));
+        }
+
+        WheelModes.MenuDuration = TimeSpan.FromSeconds(Math.Clamp(ShowWheelMode, 0f, 60f));
+        WheelModes.Configure(
+        [
+            WheelPresets.Get(Wheel1, Wheel1Clockwise, Wheel1Counterclockwise),
+            WheelPresets.Get(Wheel2, Wheel2Clockwise, Wheel2Counterclockwise),
+            WheelPresets.Get(Wheel3, Wheel3Clockwise, Wheel3Counterclockwise),
+            WheelPresets.Get(Wheel4, Wheel4Clockwise, Wheel4Counterclockwise)
+        ]);
 
         if (_hub != null)
             return true;

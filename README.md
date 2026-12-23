@@ -3,9 +3,9 @@
 An [OpenTabletDriver](https://opentabletdriver.net) plugin that brings the features of the **Wacom Intuos4 Wireless (PTK-540WL)** to **macOS**:
 
 - **Bluetooth:** OpenTabletDriver supports this tablet over USB only. With this plugin it is detected over Bluetooth as the same tablet, so your existing area, pressure and binding settings apply to both connections.
-- **Button displays:** show a text label next to each of the 8 buttons.
+- **Button displays:** show the action of each of the 8 buttons, or your own labels.
 - **Wacom's button functions:** Show Settings, Precision Mode and Display Toggle.
-- **Wheel modes:** switch between scroll/zoom, layers and brush size with the center button. The ring light shows the active mode.
+- **Wheel modes:** up to four configurable modes, switched with the center button and shown on the ring light. Scroll/zoom, layers and brush size by default.
 - **Battery:** the level is logged, with a notification when it is low.
 
 ## Requirements
@@ -69,9 +69,13 @@ The tablet only reports eight levels: 1, 15, 30, 45, 60, 70, 85 and 100%. A noti
 
 ### Button displays
 
-In the **Tools** tab, select **Intuos4 Companion** and type a label for each button, counted from the top. Labels that are too wide are split into two lines, then made smaller. Symbols such as `⌘Z` work too. The brightness can be set from 0 to 15.
+Each display shows the name of the action its button is bound to in **Auxiliary Settings**, and is updated when settings are applied. Common shortcuts are shown by name, such as *Undo* for ⌘Z, and others by their keys, such as ⌃⌘K. The display of a button without an action is empty.
 
-Labels only change what is displayed, the function of each button is set in the bindings. They are only sent over Bluetooth.
+To show something else, select **Intuos4 Companion - Label Overrides** in the **Tools** tab, tick **Enable** and enter a label for the button, counted from the top, or `-` to show nothing. Those left empty keep the name of the action.
+
+The brightness can be set from 0 to 15 under **Intuos4 Companion**.
+
+Labels that are too wide are split into two lines, then made smaller. They are only sent over Bluetooth.
 
 ### Button and wheel functions
 
@@ -82,16 +86,39 @@ These can be selected as bindings, next to those included in OpenTabletDriver:
 | Intuos4: Show Settings | Opens OpenTabletDriver |
 | Intuos4: Precision Mode | Slows down the cursor while held, to 25% by default. Requires Absolute Mode. |
 | Intuos4: Display Toggle | Switches between the configured display area and each display, until settings are applied again. Requires Absolute Mode. |
-| Intuos4: Next Wheel Mode | Switches the wheel mode, for the center button of the wheel |
+| Intuos4: Next Wheel Mode | Shows the wheel modes and switches between them, for the center button of the wheel |
 | Intuos4: Wheel Action | Performs the action of the current wheel mode. Assign it to both rotations, each with the matching direction. |
 
-| Wheel mode | Clockwise | Counterclockwise |
-| --- | --- | --- |
-| Scroll/zoom | Scroll down, or zoom in (⌘=) | Scroll up, or zoom out (⌘-) |
-| Layers | Layer above (⌥]) | Layer below (⌥[) |
-| Brush size | Larger (]) | Smaller ([) |
+#### Wheel modes
 
-The first mode zooms in graphics applications, such as Photoshop, Illustrator, Affinity, Krita and Figma, and scrolls in all others. The shortcuts are those of Photoshop.
+The wheel has up to four modes, one for each segment of the ring light. To use them, assign *Next Wheel Mode* to the wheel button and *Wheel Action* to both rotations. Then choose what each mode does in the **Tools** tab, under **Intuos4 Companion**:
+
+| Choice | Clockwise | Counterclockwise |
+| --- | --- | --- |
+| Scroll, or zoom in graphics apps (default of mode 1) | Scroll down, or ⌘= | Scroll up, or ⌘- |
+| Scroll | Down | Up |
+| Zoom | ⌘= | ⌘- |
+| Brush size (default of mode 3) | ] | [ |
+| Brush hardness (Photoshop) | ⇧] | ⇧[ |
+| Layers (Photoshop) (default of mode 2) | ⌥] | ⌥[ |
+| Canvas rotation (Krita) | 6 | 4 |
+| Undo and redo | ⇧⌘Z | ⌘Z |
+| Switch tabs | ⌃Tab | ⌃⇧Tab |
+| Volume | Up | Down |
+| Custom keys | The keys entered below the mode | The keys entered below the mode |
+| Off (default of mode 4) | The mode is skipped | |
+
+Graphics apps are recognized by name, such as Photoshop, Illustrator, Affinity, Krita and Figma. Custom keys can be different for each mode. Enter them as `⌘Z`, `Cmd+Z` or `shift cmd z`, or with the names used by *Multi-Key Binding*. For the delete keys, type `backspace` (delete to the left, the usual delete key of a Mac) or `delete` (delete to the right).
+
+Over Bluetooth, the button displays are used as a menu to switch modes:
+
+1. Press the wheel button. The four displays above the wheel show the modes, with the current one in inverted colors.
+2. Press it again to select the next mode.
+3. The menu closes 3 seconds after the last press, and the displays show the button labels again.
+
+The duration can be changed under **Intuos4 Companion**. With 0, and over USB, pressing the button switches modes directly.
+
+The sensitivity of the wheel is set by the rotation threshold in its bindings.
 
 ### Wacom's default layout
 
@@ -121,7 +148,7 @@ To get close to the defaults of Wacom's driver, from top to bottom:
 
 - Only macOS and the PTK-540WL are supported.
 - Labels are not sent over USB.
-- Wacom's Radial Menu and the canvas rotation mode of the wheel are not available.
+- Wacom's Radial Menu is not available, and there is no default for its canvas rotation mode of the wheel.
 
 ## How it works
 

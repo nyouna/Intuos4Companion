@@ -1,3 +1,4 @@
+using Intuos4Companion.Bindings;
 using System.Collections.Concurrent;
 using OpenTabletDriver;
 using OpenTabletDriver.Configurations;
@@ -128,7 +129,7 @@ public class BridgeTests
         string[] labels = ["Undo", "", "", "", "", "", "", ""];
         try
         {
-            DisplaySettings.Current = new DisplaySettings(labels, 7);
+            DisplaySettings.Configure(labels, 7);
             using var stream = new BridgeEndpoint(device).Open();
             stream.SetFeature([0x02, 0x02]);
             await Task.Delay(1000);
@@ -142,15 +143,61 @@ public class BridgeTests
             Assert.Contains(sent[3..7], f => f[3..].Any(b => b != 0));
             Assert.Equal([0x21, 0], sent[7]);
 
-            DisplaySettings.Current = new DisplaySettings(["Undo", "", "", "Brush", "", "", "", ""], 7);
+            DisplaySettings.Configure(["Undo", "", "", "Brush", "", "", "", ""], 7);
             await Task.Delay(500);
             var update = device.Stream.Features.Skip(sent.Length).ToArray();
             Assert.Equal(6, update.Length);
             Assert.Equal(3, update[1][1]);
+            var brush = update[1..5].SelectMany(f => f[3..]).ToArray();
+
+            // The menu temporarily replaces the first labels, with the selected one first and in inverted colors
+            var before = device.Stream.Features.Count;
+            WheelModes.Configure([new("Up", "Down", "Brush"), new("Up", "Down", "Zoom"), new("", ""), new("Up", "Down", "Scroll")]);
+            WheelModes.MenuDuration = TimeSpan.FromSeconds(1);
+            WheelModes.PressButton();
+            Assert.Equal(0, WheelModes.Index); // the first press only opens it
+            await Task.Delay(400);
+            var menu = device.Stream.Features.Skip(before).ToArray();
+            Assert.Equal([0, 1, 3], menu.Where(f => f[0] == 0x26 && f[2] == 0).Select(f => (int)f[1]));
+            Assert.Equal(brush.Select(b => (byte)~b), menu[1..5].SelectMany(f => f[3..]));
+
+            // Each press within the time selects the next mode and starts over
+            for (var expected = 1; expected <= 3; expected += 2)
+            {
+                await Task.Delay(500);
+                WheelModes.PressButton();
+                Assert.Equal(expected, WheelModes.Index);
+                Assert.Equal(expected, Array.FindIndex(DisplaySettings.GetContent(), c => c.Inverted));
+            }
+
+            await Task.Delay(700);
+            Assert.True(DisplaySettings.IsMenuOpen);
+            await Task.Delay(900);
+            Assert.False(DisplaySettings.IsMenuOpen);
+            Assert.Equal(["Undo", "", "", "Brush", "", "", "", ""], DisplaySettings.GetContent().Select(c => c.Text));
+
+            WheelModes.PressButton(); // opens it again
+            Assert.Equal(3, WheelModes.Index);
+            WheelModes.Configure([]);
+            Assert.False(DisplaySettings.IsMenuOpen);
+            WheelModes.MenuDuration = TimeSpan.Zero;
+            DisplaySettings.RingLight = 0;
+            await Task.Delay(400);
+
+            // Applying settings disposes the tools and creates them again: nothing should flicker
+            using var overrides = new LabelOverridesTool { Label1 = "Oops", Label4 = "-" };
+            overrides.Initialize();
+            await Task.Delay(400);
+            before = device.Stream.Features.Count;
+            overrides.Dispose();
+            overrides.Initialize();
+            await Task.Delay(400);
+            Assert.Equal(before, device.Stream.Features.Count);
+            Assert.Equal(["Oops", "", "", "", "", "", "", ""], DisplaySettings.GetContent().Select(c => c.Text));
         }
         finally
         {
-            DisplaySettings.Current = new DisplaySettings(Enumerable.Repeat("", 8).ToArray(), 10);
+            DisplaySettings.Configure(Enumerable.Repeat("", 8).ToArray(), 10);
         }
     }
 
@@ -158,6 +205,7 @@ public class BridgeTests
     [InlineData("Undo")]
     [InlineData("Zoom in")]
     [InlineData("⌘Z")]
+    [InlineData("⌃⌥⇧⌘K")]
     [InlineData("Brush size up")]
     [InlineData("Transformation")]
     public void Label_IsRenderedInsideTheDisplay(string text)

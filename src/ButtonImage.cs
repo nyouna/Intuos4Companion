@@ -17,6 +17,14 @@ internal sealed class ButtonImage
         set => _pixels[y * Width + x] = value;
     }
 
+    public ButtonImage Invert()
+    {
+        var inverted = new ButtonImage();
+        for (var i = 0; i < _pixels.Length; i++)
+            inverted._pixels[i] = !_pixels[i];
+        return inverted;
+    }
+
     /// <summary>
     /// Encodes the image in the format used by the tablet over Bluetooth. Every two lines are sent
     /// as 16 bytes, from right to left. Each byte covers 4 columns, with 2 bits per column: the

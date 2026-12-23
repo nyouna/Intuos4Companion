@@ -80,6 +80,9 @@ public class BindingTests
             return input.Log.ToArray();
         }
 
+        // Uses the default settings
+        new CompanionTool().Initialize();
+        Assert.Equal(0, WheelModes.Index);
         Assert.Equal(["scroll -120", "scroll 120"], Turn());
         app = "Adobe Photoshop 2026";
         Assert.Equal(["+Application+Equal", "-Equal-Application", "+Application+Minus", "-Minus-Application"], Turn());
@@ -88,9 +91,94 @@ public class BindingTests
         next.Press(null!, null!);
         Assert.Equal(["+RightBracket", "-RightBracket", "+LeftBracket", "-LeftBracket"], Turn());
         Assert.Equal(2, DisplaySettings.RingLight);
-        next.Press(null!, null!);
-        Assert.Equal(WheelMode.ScrollOrZoom, NextWheelModeBinding.Current);
+        next.Press(null!, null!); // the fourth mode is empty
+        Assert.Equal(0, WheelModes.Index);
         Assert.Equal(0, DisplaySettings.RingLight);
+
+        // Custom modes: the first is disabled while selected, the fourth is enabled
+        WheelModes.Configure([new("None", ""), new("scroll up", "Scroll Down"), new("", "none"), new("cmd equal", "Nonsense+Minus")]);
+        Assert.Equal(1, WheelModes.Index);
+        Assert.Equal(["scroll 120", "scroll -120"], Turn());
+        next.Press(null!, null!);
+        Assert.Equal(3, DisplaySettings.RingLight);
+        Assert.Equal(["+Application+Equal", "-Equal-Application"], Turn()); // unknown keys are ignored
+        next.Press(null!, null!);
+        Assert.Equal(1, WheelModes.Index);
+
+        WheelModes.Configure([]);
+        Assert.Empty(Turn());
+        DisplaySettings.RingLight = 0;
+    }
+
+    [Fact]
+    public void WheelPresets_AreValidChoicesWithSupportedKeys()
+    {
+        // Names used by the macOS keyboard of OpenTabletDriver
+        string[] keys = ["Application", "Alt", "Control", "Shift", "Equal", "Minus", "LeftBracket", "RightBracket", "D4", "D6", "Tab", "Z", "VolumeUp", "VolumeDown"];
+        string[] special = [WheelMode.ScrollOrZoom, WheelMode.ScrollUp, WheelMode.ScrollDown];
+        var tool = new CompanionTool();
+        Assert.All([tool.Wheel1, tool.Wheel2, tool.Wheel3, tool.Wheel4], name => Assert.Contains(name, CompanionTool.WheelModeNames));
+
+        foreach (var name in CompanionTool.WheelModeNames.Except([WheelPresets.Custom, WheelPresets.Off]))
+        {
+            var mode = WheelPresets.Get(name, "Ignored", "Ignored");
+            foreach (var action in new[] { mode.Clockwise, mode.Counterclockwise }.Except(special))
+                Assert.All(action.Split('+'), key => Assert.Contains(key, keys));
+        }
+
+        Assert.False(WheelPresets.Get(WheelPresets.Off, "Ignored", "Ignored").IsEnabled);
+        Assert.False(WheelPresets.Get(null, "Ignored", "Ignored").IsEnabled);
+        Assert.False(WheelPresets.Get(WheelPresets.Custom, "", null).IsEnabled);
+    }
+
+    [Theory]
+    [InlineData("⌘Z", "Application+Z")]
+    [InlineData("⇧⌘z", "Shift+Application+Z")]
+    [InlineData("Cmd+Shift+Z", "Application+Shift+Z")]
+    [InlineData("shift cmd z", "Shift+Application+Z")]
+    [InlineData("Application + RightBracket", "Application+RightBracket")]
+    [InlineData("⌥]", "Alt+RightBracket")]
+    [InlineData("cmd+=", "Application+Equal")]
+    [InlineData("cmd -", "Application+Minus")]
+    [InlineData("⌘+", "Application+Plus")]
+    [InlineData("Cmd++", "Application+Plus")]
+    [InlineData("+", "Plus")]
+    [InlineData("ctrl+opt+5", "Control+Alt+D5")]
+    [InlineData("F5", "F5")]
+    [InlineData("⌃←", "Control+Left")]
+    [InlineData("esc", "Escape")]
+    [InlineData("delete", "Delete")]
+    [InlineData("backspace", "Backspace")]
+    [InlineData("cmd backspace", "Application+Backspace")]
+    [InlineData("", "")]
+    [InlineData(null, "")]
+    public void Shortcuts_CanBeWrittenNaturally(string? text, string keys) => Assert.Equal(keys, string.Join('+', KeyShortcut.Parse(text)));
+
+    [Fact]
+    public void Wheel_HasDifferentCustomKeysInEachMode()
+    {
+        new CompanionTool
+        {
+            Wheel1 = WheelPresets.Custom, Wheel1Clockwise = "Shift+Application+Z", Wheel1Counterclockwise = "Application+Z",
+            Wheel2 = WheelPresets.Custom, Wheel2Clockwise = "Up", Wheel2Counterclockwise = "",
+            Wheel3 = WheelPresets.Off, Wheel3Clockwise = "Ignored",
+            Wheel4 = "Volume", Wheel4Clockwise = "Ignored"
+        }.Initialize();
+
+        while (WheelModes.Index != 0)
+            WheelModes.Next();
+        Assert.Equal(new WheelMode("Shift+Application+Z", "Application+Z", "Redo / Undo"), WheelModes.Current);
+        WheelModes.Next();
+        Assert.Equal(new WheelMode("Up", "", "↑"), WheelModes.Current);
+        WheelModes.Next();
+        Assert.Equal(3, WheelModes.Index);
+        Assert.Equal("Volume", WheelModes.Current!.Label);
+
+        WheelModes.Configure([]);
+        DisplaySettings.RingLight = 0;
+        new CompanionTool().Initialize();
+        while (WheelModes.Index != 0)
+            WheelModes.Next();
     }
 
     [Fact]
@@ -111,7 +199,7 @@ public class BindingTests
     private sealed class FakeInput : IVirtualKeyboard, IMouseScrollHandler
     {
         public List<string> Log { get; } = [];
-        public IEnumerable<string> SupportedKeys => [];
+        public IEnumerable<string> SupportedKeys => ["Application", "Alt", "Equal", "Minus", "LeftBracket", "RightBracket"];
         public void Press(string key) => Log.Add("+" + key);
         public void Release(string key) => Log.Add("-" + key);
         public void Press(IEnumerable<string> keys) => Log.Add(string.Concat(keys.Select(k => "+" + k)));
