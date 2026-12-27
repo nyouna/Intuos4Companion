@@ -89,7 +89,7 @@ These can be selected as bindings, next to those included in OpenTabletDriver:
 | --- | --- |
 | Intuos4: Show Settings | Opens OpenTabletDriver |
 | Intuos4: Precision Mode | Slows down the cursor while held, to 25% by default. Requires Absolute Mode. |
-| Intuos4: Display Toggle | Switches between the configured display area and each display, until settings are applied again. Requires Absolute Mode. |
+| Intuos4: Display Toggle | Switches between all displays together and each display, starting with the primary one. A custom display area is included as well. Applying settings restores the configured area. Requires Absolute Mode. |
 | Intuos4: Next Wheel Mode | Shows the wheel modes and switches between them, for the center button of the wheel |
 | Intuos4: Wheel Action | Performs the action of the current wheel mode. Assign it to both rotations, each with the matching direction. |
 

@@ -11,34 +11,51 @@ namespace Intuos4Companion.Tests;
 
 public class BindingTests
 {
-    private static readonly Display First = new(0, 1920, 1080, new Vector2(0, 0));
-    private static readonly Display Second = new(1, 1512, 982, new Vector2(1920, 422));
+    private static readonly Area First = new(1920, 1080, new Vector2(960, 540));
+    private static readonly Area Second = new(1512, 982, new Vector2(2676, 913));
 
     private static string Describe(Area? a) => $"{a!.Width}x{a.Height}@{a.Position.X},{a.Position.Y}";
 
-    [Fact]
-    public void DisplayToggle_CyclesThroughConfiguredAreaAndDisplays()
+    private static string[] Toggle(Area configured, int count, params Area[] displays)
     {
-        var mode = new FakeMode { Output = new Area(3432, 1404, new Vector2(1716, 702)) };
-        var mapping = ScreenMapping.Get(mode);
-        var seen = new List<string>();
-        for (var i = 0; i < 4; i++)
+        var mode = new FakeMode { Output = configured };
+        return Enumerable.Range(0, count).Select(_ =>
         {
-            mapping.NextDisplay([First, Second]);
-            seen.Add(Describe(mode.Output));
-        }
-
-        Assert.Equal(["1920x1080@960,540", "1512x982@2676,913", "3432x1404@1716,702", "1920x1080@960,540"], seen);
+            ScreenMapping.Get(mode).NextDisplay(displays);
+            return Describe(mode.Output);
+        }).ToArray();
     }
 
     [Fact]
-    public void DisplayToggle_SkipsDisplayThatIsAlreadyConfigured()
+    public void DisplayToggle_CyclesThroughAllAndEachDisplay()
     {
-        var mode = new FakeMode { Output = new Area(1920, 1080, new Vector2(960, 540)) };
-        ScreenMapping.Get(mode).NextDisplay([First, Second]);
-        Assert.Equal("1512x982@2676,913", Describe(mode.Output));
-        ScreenMapping.Get(mode).NextDisplay([First, Second]);
+        const string all = "3432x1404@1716,702", first = "1920x1080@960,540", second = "1512x982@2676,913";
+        Assert.Equal([first, second, all, first], Toggle(new Area(3432, 1404, new Vector2(1716, 702)), 4, First, Second));
+
+        // Continues from the configured one
+        Assert.Equal([second, all, first], Toggle(new Area(1920, 1080, new Vector2(960, 540)), 3, First, Second));
+
+        // Includes a custom area
+        Assert.Equal([all, first, second, "800x600@400,300", all], Toggle(new Area(800, 600, new Vector2(400, 300)), 5, First, Second));
+
+        // Nothing to switch to
+        Assert.Equal([first, first], Toggle(new Area(1920, 1080, new Vector2(960, 540)), 2, First));
+    }
+
+    [Fact]
+    public void DisplayToggle_FollowsDisplaysConnectedLater()
+    {
+        // OpenTabletDriver was started with the laptop display only
+        var mode = new FakeMode { Output = new Area(1512, 982, new Vector2(756, 491)) };
+        var mapping = ScreenMapping.Get(mode);
+        mapping.NextDisplay([new Area(1512, 982, new Vector2(756, 491))]);
+        Assert.Equal("1512x982@756,491", Describe(mode.Output));
+
+        mode.Output = new Area(3432, 1404, new Vector2(1716, 702));
+        mapping.NextDisplay([First, Second]);
         Assert.Equal("1920x1080@960,540", Describe(mode.Output));
+        mapping.NextDisplay([First, Second]);
+        Assert.Equal("1512x982@2676,913", Describe(mode.Output));
     }
 
     [Fact]
@@ -185,11 +202,10 @@ public class BindingTests
     public void MacSystem_ReadsCursorAndFrontApplication()
     {
         var (x, y) = MacSystem.GetCursorPosition();
-        Console.WriteLine($"SYSTEM cursor {x},{y} front '{MacSystem.GetFrontApplication()}'");
+        Console.WriteLine($"SYSTEM cursor {x},{y} front '{MacSystem.GetFrontApplication()}' displays {string.Join(", ", MacSystem.GetDisplays())}");
         Assert.True(double.IsFinite(x) && double.IsFinite(y));
+        Assert.All(MacSystem.GetDisplays(), d => Assert.True(d.Width > 0 && d.Height > 0));
     }
-
-    private sealed record Display(int Index, float Width, float Height, Vector2 Position) : IDisplay;
 
     private sealed class FakeMode : AbsoluteOutputMode
     {

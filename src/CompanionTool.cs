@@ -86,6 +86,8 @@ public sealed class CompanionTool : ITool
 
     public bool Initialize()
     {
+        Log.Debug(Name, "Displays: " + string.Join(", ", MacSystem.GetDisplays().Select(d => $"{d.Width}x{d.Height} at {d.X},{d.Y}")));
+
         // Settings are applied to the output mode before the tools, so its bindings are already up to date.
         // Keep the current labels while the tablet is not connected.
         var mode = (Driver as Driver)?.InputDevices.FirstOrDefault(t => t.Properties.Name == TabletName)?.OutputMode;

@@ -18,7 +18,6 @@ internal sealed class ScreenMapping
 
     private readonly AbsoluteOutputMode _mode;
     private readonly Area _configured;
-    private int _index;
     private Area? _beforePrecision;
 
     private ScreenMapping(AbsoluteOutputMode mode)
@@ -41,21 +40,46 @@ internal sealed class ScreenMapping
 
     public static ScreenMapping Get(AbsoluteOutputMode mode) => Mappings.GetValue(mode, m => new ScreenMapping(m));
 
-    /// <summary>Cycles through the configured area and each display.</summary>
-    public void NextDisplay(IEnumerable<IDisplay> displays)
+    /// <summary>
+    /// Cycles through all displays together, then each of them. The configured area is included as well
+    /// if it is a different one.
+    /// </summary>
+    /// <param name="displays">The displays that are currently connected, starting with the primary one.</param>
+    public void NextDisplay(IReadOnlyList<Area> displays)
     {
-        if (_beforePrecision != null)
+        if (_beforePrecision != null || displays.Count == 0)
             return;
 
-        var areas = displays
-            .Select(d => new Area(d.Width, d.Height, d.Position + new Vector2(d.Width, d.Height) / 2))
-            .Where(a => !IsSame(a, _configured))
-            .Prepend(_configured)
-            .ToArray();
+        var areas = new List<Area>();
+        foreach (var area in displays.Prepend(GetBounds(displays)).Append(_configured))
+        {
+            if (!areas.Any(a => IsSame(a, area)))
+                areas.Add(area);
+        }
 
-        _index = (_index + 1) % areas.Length;
-        _mode.Output = areas[_index];
+        var current = areas.FindIndex(a => IsSame(a, _mode.Output!));
+        _mode.Output = areas[(current + 1) % areas.Count];
         Log.Write(CompanionTool.Name, $"Display area: {_mode.Output}");
+    }
+
+    /// <summary>
+    /// Gets the areas of the displays that are currently connected. OpenTabletDriver only looks for displays
+    /// when it starts, but still converts positions using the primary display it found at that time.
+    /// </summary>
+    public static Area[] GetDisplays(IVirtualScreen screen)
+    {
+        var offset = screen.Displays.First().Position;
+        return MacSystem.GetDisplays()
+            .Select(d => new Area((float)d.Width, (float)d.Height,
+                new Vector2((float)(d.X + d.Width / 2), (float)(d.Y + d.Height / 2)) + offset))
+            .ToArray();
+    }
+
+    private static Area GetBounds(IReadOnlyList<Area> areas)
+    {
+        var min = areas.Select(a => a.Position - new Vector2(a.Width, a.Height) / 2).Aggregate(Vector2.Min);
+        var max = areas.Select(a => a.Position + new Vector2(a.Width, a.Height) / 2).Aggregate(Vector2.Max);
+        return new Area(max.X - min.X, max.Y - min.Y, (min + max) / 2);
     }
 
     /// <summary>Shrinks the area around the cursor, without moving the cursor.</summary>

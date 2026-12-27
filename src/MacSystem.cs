@@ -23,6 +23,24 @@ internal static unsafe partial class MacSystem
         return (point.X, point.Y);
     }
 
+    /// <summary>Bounds of the active displays, starting with the primary one, which is at 0,0.</summary>
+    public static (double X, double Y, double Width, double Height)[] GetDisplays()
+    {
+        const int max = 16;
+        var ids = stackalloc uint[max];
+        if (CGGetActiveDisplayList(max, ids, out var count) != 0)
+            return [];
+
+        var displays = new (double, double, double, double)[count];
+        for (var i = 0; i < count; i++)
+        {
+            var bounds = CGDisplayBounds(ids[i]);
+            displays[i] = (bounds.X, bounds.Y, bounds.Width, bounds.Height);
+        }
+
+        return displays;
+    }
+
     /// <summary>Name of the application that owns the frontmost regular window.</summary>
     public static string? GetFrontApplication()
     {
@@ -59,6 +77,16 @@ internal static unsafe partial class MacSystem
         public double X, Y;
     }
 
+    [StructLayout(LayoutKind.Sequential)]
+    private struct Rect
+    {
+        public double X, Y, Width, Height;
+    }
+
+    [LibraryImport(CG)]
+    private static partial int CGGetActiveDisplayList(uint max, uint* displays, out uint count);
+    [LibraryImport(CG)]
+    private static partial Rect CGDisplayBounds(uint display);
     [LibraryImport(CG)]
     private static partial nint CGEventCreate(nint source);
     [LibraryImport(CG)]

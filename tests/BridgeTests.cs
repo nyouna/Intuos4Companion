@@ -89,7 +89,16 @@ public class BridgeTests
         if (!OperatingSystem.IsMacOS() || MacBluetoothEndpoint.Find().FirstOrDefault() is not { } tablet)
             return;
 
-        var stream = new BridgeEndpoint(tablet).Open();
+        IDeviceEndpointStream stream;
+        try
+        {
+            stream = new BridgeEndpoint(tablet).Open();
+        }
+        catch (IOException ex) when (ex.Message.Contains("Input Monitoring"))
+        {
+            return; // the terminal running the tests has no permission
+        }
+
         stream.SetFeature([0x02, 0x02]);
         var read = Task.Run(stream.Read);
 

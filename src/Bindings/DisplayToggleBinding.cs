@@ -18,7 +18,7 @@ public sealed class DisplayToggleBinding : IStateBinding
     public void Press(TabletReference tablet, IDeviceReport report)
     {
         if (Screen != null)
-            ScreenMapping.Get(Driver, tablet)?.NextDisplay(Screen.Displays);
+            ScreenMapping.Get(Driver, tablet)?.NextDisplay(ScreenMapping.GetDisplays(Screen));
     }
 
     public void Release(TabletReference tablet, IDeviceReport report)
