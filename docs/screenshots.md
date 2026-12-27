@@ -16,9 +16,9 @@ Pressing the wheel button shows the wheel modes on the first four displays. Here
 
 ## Button displays and wheel menu
 
-What the displays show, drawn with the code of the plugin. Left: the button labels. Right: the [wheel menu](../README.md#wheel-modes). The first press of the wheel button opens it, with the current mode in inverted colors, the next ones select a mode, and it closes after 3 seconds.
+What the displays show, drawn with the code of the plugin. Left: the button labels. Right: the [wheel menu](../README.md#wheel-modes). The current mode is in inverted colors, and each press of the wheel button selects the next one.
 
-<img src="labels.svg" width="190" alt="The eight button displays with the button labels: Settings, Undo, Precision Mode, Display Toggle, Shift, Command, Option and Pan."> <img src="displays.svg" width="190" alt="The eight button displays. Pressing the wheel button shows the wheel modes on the first four, and pressing it again selects the next one.">
+<img src="labels.svg" width="190" alt="The eight button displays with the button labels: Settings, Undo, Precision Mode, Display Toggle, Shift, Command, Option and Pan."> <img src="displays.svg" width="190" alt="The wheel menu on the first four button displays. Each press of the wheel button selects the next of the four wheel modes: Scroll / Zoom, Layers, Brush Size, and Undo / Redo.">
 
 ## Button actions
 
