@@ -150,9 +150,9 @@ The sensitivity of the wheel is set by the rotation threshold in its bindings.
 
 ### Button displays
 
-<img src="docs/displays.svg" width="240" alt="The eight button displays. Pressing the wheel button shows the wheel modes on the first four, and pressing it again selects the next one.">
+<img src="docs/labels.svg" width="190" alt="The eight button displays with the button labels: Settings, Undo, Precision Mode, Display Toggle, Shift, Command, Option and Pan."> <img src="docs/displays.svg" width="190" alt="The eight button displays. Pressing the wheel button shows the wheel modes on the first four, and pressing it again selects the next one.">
 
-*What the displays show, drawn with the code of the plugin. The first press of the wheel button opens the [wheel menu](#wheel-modes), the next ones select a mode, and it closes after 3 seconds.*
+*What the displays show, drawn with the code of the plugin. Left: the button labels. Right: the [wheel menu](#wheel-modes). The first press of the wheel button opens it, with the current mode in inverted colors, the next ones select a mode, and it closes after 3 seconds.*
 
 Each display shows the name of the action its button is bound to in **Auxiliary Settings**, and is updated when settings are applied. Common shortcuts are shown by name, such as *Undo* for ⌘Z, and others by their keys, such as ⌃⌘K. The display of a button without an action is empty.
 
