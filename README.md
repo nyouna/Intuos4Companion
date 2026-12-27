@@ -22,7 +22,17 @@ Tested on an Apple silicon Mac (Darwin 27.3.0) with OpenTabletDriver 0.6.8.1.
 
 ## Installation
 
-1. Download `Intuos4Companion.zip` from the [latest release](https://github.com/nyouna/Intuos4Companion/releases/latest).
+### With Homebrew
+
+```sh
+brew install --cask yonote-org/tap/intuos4-companion
+```
+
+Restart OpenTabletDriver, select **Intuos4 Companion** in the **Tools** tab, tick **Enable**, then click **Save** and **Apply**.
+
+### With the Plugin Manager
+
+1. Download `Intuos4Companion.zip` from the [latest release](https://github.com/yonote-org/Intuos4Companion/releases/latest).
 2. In OpenTabletDriver, open the Plugin Manager, choose **Install plugin...** and select the zip file.
 3. In the **Tools** tab, select **Intuos4 Companion** and tick **Enable**.
 4. Click **Save**, then **Apply**.
