@@ -16,9 +16,9 @@ Pressing the wheel button shows the wheel modes on the first four displays. Here
 
 ## Button displays and wheel menu
 
-What the displays show, drawn with the code of the plugin: the button labels on the left, and the [wheel menu](../README.md#wheel-modes) on the right, with the current mode in inverted colors.
+What the displays show, drawn with the code of the plugin. The first press of the wheel button opens the [wheel menu](../README.md#wheel-modes), with the current mode in inverted colors. The next ones select a mode, and it closes after 3 seconds.
 
-<img src="displays.svg" width="380" alt="The eight button displays, with the button labels on the left and the wheel menu on the right">
+<img src="displays.svg" width="240" alt="The eight button displays. Pressing the wheel button shows the wheel modes on the first four, and pressing it again selects the next one.">
 
 ## Button actions
 
