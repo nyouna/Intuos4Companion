@@ -79,6 +79,14 @@ These can be selected as bindings, next to those included in OpenTabletDriver:
 | Intuos4: Next Wheel Mode | Shows the wheel modes and switches between them, for the center button of the wheel |
 | Intuos4: Wheel Action | Performs the action of the current wheel mode. Assign it to both rotations, each with the matching direction. |
 
+To assign one to a button, open **Auxiliary Settings**:
+
+<img src="docs/auxiliary-settings.png" width="720" alt="The Auxiliary Settings of OpenTabletDriver, with the actions of the eight buttons">
+
+Click **…** next to the button, select the binding and click **Apply**:
+
+<img src="docs/binding-options.png" width="400" alt="The list of bindings in OpenTabletDriver, including those starting with Intuos4">
+
 #### Wheel modes
 
 The wheel has up to four modes, one for each segment of the ring light. To use them, assign *Next Wheel Mode* to the wheel button and *Wheel Action* to both rotations. Then choose what each mode does in the **Tools** tab, under **Intuos4 Companion**:
