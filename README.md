@@ -30,6 +30,15 @@ brew install --cask yonote-org/tap/intuos4-companion
 
 Restart OpenTabletDriver, select **Intuos4 Companion** in the **Tools** tab, tick **Enable**, then click **Save** and **Apply**.
 
+To update it:
+
+```sh
+brew update
+brew upgrade --cask yonote-org/tap/intuos4-companion
+```
+
+If OpenTabletDriver is running, Homebrew restarts it to load the new version. Save your settings first, those that are only applied are lost.
+
 ### With the Plugin Manager
 
 1. Download `Intuos4Companion.zip` from the [latest release](https://github.com/yonote-org/Intuos4Companion/releases/latest).
@@ -49,7 +58,9 @@ OTD=/Applications/OpenTabletDriver.app/Contents/MacOS/OpenTabletDriver.Console
 
 </details>
 
-### Updating from Intuos4 Bluetooth Bridge
+To update it, install the zip file of the [latest release](https://github.com/yonote-org/Intuos4Companion/releases/latest) the same way, then restart OpenTabletDriver. Your settings are kept.
+
+#### Updating from Intuos4 Bluetooth Bridge
 
 This plugin was called *Intuos4 Bluetooth Bridge* up to version 1.2.0. Its settings and bindings are not carried over automatically. Either set them up again, or convert them:
 
