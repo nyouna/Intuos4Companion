@@ -67,22 +67,6 @@ The console should show something like this. The battery line appears once the t
 
 The tablet only reports eight levels: 1, 15, 30, 45, 60, 70, 85 and 100%. A notification is sent at 15% or below, unless it is plugged in.
 
-### Button displays
-
-<img src="docs/displays.svg" width="380" alt="The eight button displays, with the button labels on the left and the wheel menu on the right">
-
-*What the displays show, drawn with the code of the plugin: the button labels, and the [wheel menu](#wheel-modes) with the current mode in inverted colors.*
-
-Each display shows the name of the action its button is bound to in **Auxiliary Settings**, and is updated when settings are applied. Common shortcuts are shown by name, such as *Undo* for ⌘Z, and others by their keys, such as ⌃⌘K. The display of a button without an action is empty.
-
-To show something else, select **Intuos4 Companion - Label Overrides** in the **Tools** tab, tick **Enable** and enter a label for the button, counted from the top, or `-` to show nothing. Those left empty keep the name of the action.
-
-<img src="docs/label-overrides.png" width="720" alt="The label overrides of Intuos4 Companion in OpenTabletDriver, with a field for each of the eight buttons">
-
-The brightness can be set from 0 to 15 under **Intuos4 Companion**.
-
-Labels that are too wide are split into two lines, then made smaller. They are only sent over Bluetooth.
-
 ### Button and wheel functions
 
 These can be selected as bindings, next to those included in OpenTabletDriver:
@@ -127,6 +111,22 @@ Over Bluetooth, the button displays are used as a menu to switch modes:
 The duration can be changed under **Intuos4 Companion**. With 0, and over USB, pressing the button switches modes directly.
 
 The sensitivity of the wheel is set by the rotation threshold in its bindings.
+
+### Button displays
+
+<img src="docs/displays.svg" width="380" alt="The eight button displays, with the button labels on the left and the wheel menu on the right">
+
+*What the displays show, drawn with the code of the plugin: the button labels, and the [wheel menu](#wheel-modes) with the current mode in inverted colors.*
+
+Each display shows the name of the action its button is bound to in **Auxiliary Settings**, and is updated when settings are applied. Common shortcuts are shown by name, such as *Undo* for ⌘Z, and others by their keys, such as ⌃⌘K. The display of a button without an action is empty.
+
+To show something else, select **Intuos4 Companion - Label Overrides** in the **Tools** tab, tick **Enable** and enter a label for the button, counted from the top, or `-` to show nothing. Those left empty keep the name of the action.
+
+<img src="docs/label-overrides.png" width="720" alt="The label overrides of Intuos4 Companion in OpenTabletDriver, with a field for each of the eight buttons">
+
+The brightness can be set from 0 to 15 under **Intuos4 Companion**.
+
+Labels that are too wide are split into two lines, then made smaller. They are only sent over Bluetooth.
 
 ### Wacom's default layout
 
