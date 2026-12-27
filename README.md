@@ -97,6 +97,8 @@ These can be selected as bindings, next to those included in OpenTabletDriver:
 
 The wheel has up to four modes, one for each segment of the ring light. To use them, assign *Next Wheel Mode* to the wheel button and *Wheel Action* to both rotations. Then choose what each mode does in the **Tools** tab, under **Intuos4 Companion**:
 
+<img src="docs/settings.png" width="720" alt="The settings of Intuos4 Companion in OpenTabletDriver, with a list of actions for each wheel mode and custom keys for the fourth">
+
 | Choice | Clockwise | Counterclockwise |
 | --- | --- | --- |
 | Scroll, or zoom in graphics apps (default of mode 1) | Scroll down, or ⌘= | Scroll up, or ⌘- |
