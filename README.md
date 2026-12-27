@@ -69,6 +69,10 @@ The tablet only reports eight levels: 1, 15, 30, 45, 60, 70, 85 and 100%. A noti
 
 ### Button displays
 
+<img src="docs/displays.svg" width="380" alt="The eight button displays, with the button labels on the left and the wheel menu on the right">
+
+*What the displays show, drawn with the code of the plugin: the button labels, and the [wheel menu](#wheel-modes) with the current mode in inverted colors.*
+
 Each display shows the name of the action its button is bound to in **Auxiliary Settings**, and is updated when settings are applied. Common shortcuts are shown by name, such as *Undo* for ⌘Z, and others by their keys, such as ⌃⌘K. The display of a button without an action is empty.
 
 To show something else, select **Intuos4 Companion - Label Overrides** in the **Tools** tab, tick **Enable** and enter a label for the button, counted from the top, or `-` to show nothing. Those left empty keep the name of the action.
