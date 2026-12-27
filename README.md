@@ -7,7 +7,8 @@ An [OpenTabletDriver](https://opentabletdriver.net) plugin that brings the featu
 - **Bluetooth:** OpenTabletDriver supports this tablet over USB only. With this plugin it is detected over Bluetooth as the same tablet, so your existing area, pressure and binding settings apply to both connections.
 - **Button displays:** show the action of each of the 8 buttons, or your own labels.
 - **Wacom's button functions:** Show Settings, Precision Mode and Display Toggle.
-- **Wheel modes:** up to four configurable modes, switched with the center button and shown on the ring light. Scroll/zoom, layers and brush size by default.
+- **Wheel modes:** up to four configurable modes, switched with the center button and shown on the ring light. Scroll/zoom, layers, brush size and undo/redo by default.
+- **Ready to use:** a default layout close to that of Wacom's driver, until you set your own actions.
 - **Battery:** the level is logged, with a notification when it is low.
 
 <img src="docs/tablet.jpg" width="450" alt="A Wacom PTK-540WL with the names of the button actions on its displays">
@@ -94,7 +95,7 @@ The tablet only reports eight levels: 1, 15, 30, 45, 60, 70, 85 and 100%. A noti
 
 ### Button and wheel functions
 
-These can be selected as bindings, next to those included in OpenTabletDriver:
+The buttons and the wheel work right away with the [default layout](#default-layout). To use your own actions, these can be selected as bindings, next to those included in OpenTabletDriver:
 
 | Binding | Function |
 | --- | --- |
@@ -114,7 +115,7 @@ Click **…** next to the button, select the binding and click **Apply**:
 
 #### Wheel modes
 
-The wheel has up to four modes, one for each segment of the ring light. To use them, assign *Next Wheel Mode* to the wheel button and *Wheel Action* to both rotations. Then choose what each mode does in the **Tools** tab, under **Intuos4 Companion**:
+The wheel has up to four modes, one for each segment of the ring light. They are used by default. If you have set actions for the wheel in **Wheel 1 Bindings**, assign *Next Wheel Mode* to the wheel button and *Wheel Action* to both rotations instead. Choose what each mode does in the **Tools** tab, under **Intuos4 Companion**:
 
 <img src="docs/settings.png" width="720" alt="The settings of Intuos4 Companion in OpenTabletDriver, with a list of actions for each wheel mode and custom keys for the fourth">
 
@@ -127,11 +128,11 @@ The wheel has up to four modes, one for each segment of the ring light. To use t
 | Brush hardness (Photoshop) | ⇧] | ⇧[ |
 | Layers (Photoshop) (default of mode 2) | ⌥] | ⌥[ |
 | Canvas rotation (Krita) | 6 | 4 |
-| Undo and redo | ⇧⌘Z | ⌘Z |
+| Undo and redo (default of mode 4) | ⇧⌘Z | ⌘Z |
 | Switch tabs | ⌃Tab | ⌃⇧Tab |
 | Volume | Up | Down |
 | Custom keys | The keys entered below the mode | The keys entered below the mode |
-| Off (default of mode 4) | The mode is skipped | |
+| Off | The mode is skipped | |
 
 Graphics apps are recognized by name, such as Photoshop, Illustrator, Affinity, Krita and Figma. Custom keys can be different for each mode. Enter them as `⌘Z`, `Cmd+Z` or `shift cmd z`, or with the names used by *Multi-Key Binding*. For the delete keys, type `backspace` (delete to the left, the usual delete key of a Mac) or `delete` (delete to the right).
 
@@ -163,20 +164,24 @@ The brightness can be set from 0 to 15 under **Intuos4 Companion**.
 
 Labels that are too wide are split into two lines, then made smaller. They are only sent over Bluetooth.
 
-### Wacom's default layout
+### Default layout
 
-To get close to the defaults of Wacom's driver, from top to bottom:
+If none of the buttons has an action in **Auxiliary Settings**, they are used as follows, from top to bottom. This is close to the defaults of Wacom's driver, without its Radial Menu:
 
-| Button | Wacom default | Binding |
+| Button | Action | Same as this binding |
 | --- | --- | --- |
 | 1 | Show Settings | Intuos4: Show Settings |
-| 2 | Radial Menu | Not available |
+| 2 | Undo | Multi-Key Binding: `Application+Z` |
 | 3 | Precision Mode | Intuos4: Precision Mode |
 | 4 | Display Toggle | Intuos4: Display Toggle |
 | 5 | Shift | Key Binding: `Shift` |
-| 6 | Ctrl/Cmd | Key Binding: `Application` |
-| 7 | Alt/Opt | Key Binding: `Alt` |
-| 8 | Pan/Scroll | Key Binding: `Space`, which pans in most graphics applications |
+| 6 | Command | Key Binding: `Application` |
+| 7 | Option | Key Binding: `Alt` |
+| 8 | Pan | Key Binding: `Space`, which pans in most graphics applications |
+
+In the same way, the wheel uses the [wheel modes](#wheel-modes) if it has no action in **Wheel 1 Bindings**.
+
+As soon as you set an action for one of the buttons, only your own are used for all of them, so set the others as well. **Auxiliary Settings** doesn't show the default layout. To turn it off, untick **Default Layout** in the **Tools** tab, under **Intuos4 Companion**.
 
 ## Troubleshooting
 

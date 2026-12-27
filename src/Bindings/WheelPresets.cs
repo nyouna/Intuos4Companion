@@ -6,6 +6,7 @@ internal static class WheelPresets
     public const string ScrollOrZoom = "Scroll, or zoom in graphics apps";
     public const string Layers = "Layers (Photoshop)";
     public const string BrushSize = "Brush size";
+    public const string UndoRedo = "Undo and redo";
     public const string Custom = "Custom keys";
     public const string Off = "Off";
 
@@ -18,7 +19,7 @@ internal static class WheelPresets
         ("Brush hardness (Photoshop)", new("Shift+RightBracket", "Shift+LeftBracket", "Brush Hardness")),
         (Layers, new("Alt+RightBracket", "Alt+LeftBracket", "Layers")),
         ("Canvas rotation (Krita)", new("D6", "D4", "Canvas Rotation")),
-        ("Undo and redo", new("Shift+Application+Z", "Application+Z", "Undo / Redo")),
+        (UndoRedo, new("Shift+Application+Z", "Application+Z", "Undo / Redo")),
         ("Switch tabs", new("Control+Tab", "Control+Shift+Tab", "Switch Tabs")),
         ("Volume", new("VolumeUp", "VolumeDown", "Volume"))
     ];
@@ -36,6 +37,15 @@ internal static class WheelPresets
         return Presets.FirstOrDefault(p => p.Name == name).Mode ?? new WheelMode(WheelMode.None, WheelMode.None, Off);
     }
 
-    private static string GetLabel(params string?[] actions)
-        => string.Join(" / ", actions.Where(a => !WheelMode.IsNone(a)).Select(a => ButtonLabels.FromKeys(string.Join('+', KeyShortcut.Parse(a)))));
+    private static string GetLabel(string? clockwise, string? counterclockwise)
+    {
+        // Keys that do the same as a preset get its name, whichever direction they are assigned to: always
+        // Undo / Redo, for example, and not Redo / Undo.
+        var names = GetNames(clockwise, counterclockwise);
+        var preset = Presets.FirstOrDefault(p => names.Length == 2 && names.ToHashSet().SetEquals(GetNames(p.Mode.Clockwise, p.Mode.Counterclockwise))).Mode;
+        return preset?.Label ?? string.Join(" / ", names);
+    }
+
+    private static string[] GetNames(params string?[] actions)
+        => actions.Where(a => !WheelMode.IsNone(a)).Select(a => ButtonLabels.FromKeys(string.Join('+', KeyShortcut.Parse(a)))).ToArray();
 }

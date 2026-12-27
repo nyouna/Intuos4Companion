@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Reflection;
+using Intuos4Companion.Bindings;
 using OpenTabletDriver.Plugin;
 using OpenTabletDriver.Plugin.Attributes;
 using OpenTabletDriver.Plugin.Output;
@@ -79,7 +80,7 @@ internal static class ButtonLabels
         return binding.GetType().Name switch
         {
             "KeyBinding" => FromKeys(Text("Key")),
-            "MultiKeyBinding" => FromKeys(Text("Keys")),
+            "MultiKeyBinding" or nameof(ShortcutBinding) => FromKeys(Text("Keys")),
             "MouseBinding" => $"{Text("Button")} Click",
             "MouseScrollBinding" => FromScroll(binding),
             "PresetBinding" => Text("Preset"),

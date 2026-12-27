@@ -5,6 +5,9 @@ using OpenTabletDriver.Plugin.Attributes;
 using OpenTabletDriver.Plugin.Components;
 using OpenTabletDriver.Plugin.DependencyInjection;
 using OpenTabletDriver.Plugin.Devices;
+using OpenTabletDriver.Plugin.Output;
+using OpenTabletDriver.Plugin.Platform.Display;
+using OpenTabletDriver.Plugin.Platform.Keyboard;
 
 namespace Intuos4Companion;
 
@@ -25,6 +28,12 @@ public sealed class CompanionTool : ITool
 
     [Resolved]
     public IDriver? Driver { get; set; }
+
+    [Resolved]
+    public IVirtualKeyboard? Keyboard { get; set; }
+
+    [Resolved]
+    public IVirtualScreen? Screen { get; set; }
 
     private const string WheelToolTip =
         "What turning the wheel does while this segment of the ring light is on.\n" +
@@ -65,8 +74,8 @@ public sealed class CompanionTool : ITool
     [Property("↳ Mode 3 Counterclockwise"), PropertyUnvalidatedStringPlaceholder(KeysPlaceholder), ToolTip(KeysToolTip)]
     public string Wheel3Counterclockwise { get; set; } = string.Empty;
 
-    [Property("Wheel Mode 4"), DefaultPropertyValue(WheelPresets.Off), PropertyValidated(nameof(WheelModeNames)), ToolTip(WheelToolTip)]
-    public string Wheel4 { get; set; } = WheelPresets.Off;
+    [Property("Wheel Mode 4"), DefaultPropertyValue(WheelPresets.UndoRedo), PropertyValidated(nameof(WheelModeNames)), ToolTip(WheelToolTip)]
+    public string Wheel4 { get; set; } = WheelPresets.UndoRedo;
 
     [Property("↳ Mode 4 Clockwise"), PropertyUnvalidatedStringPlaceholder(KeysPlaceholder), ToolTip(KeysToolTip)]
     public string Wheel4Clockwise { get; set; } = string.Empty;
@@ -84,6 +93,12 @@ public sealed class CompanionTool : ITool
      ToolTip("Brightness of the button displays, from 0 to 15.")]
     public float DisplayBrightness { get; set; } = 10f;
 
+    [BooleanProperty("Default Layout", "Use the default layout if no action is set"), DefaultPropertyValue(true),
+     ToolTip("Used for the buttons if none of them has an action in Auxiliary Settings, and for the wheel if it has none\n" +
+             "in Wheel 1 Bindings. As soon as you set one there, only your own are used.\n" +
+             "Buttons: Settings, Undo, Precision Mode, Display Toggle, Shift, Command, Option, Pan.")]
+    public bool UseDefaultLayout { get; set; } = true;
+
     public bool Initialize()
     {
         Log.Debug(Name, "Displays: " + string.Join(", ", MacSystem.GetDisplays().Select(d => $"{d.Width}x{d.Height} at {d.X},{d.Y}")));
@@ -93,6 +108,9 @@ public sealed class CompanionTool : ITool
         var mode = (Driver as Driver)?.InputDevices.FirstOrDefault(t => t.Properties.Name == TabletName)?.OutputMode;
         if (mode != null)
         {
+            if (UseDefaultLayout)
+                ApplyDefaultLayout(mode);
+
             DisplaySettings.Configure(
                 ButtonLabels.GetBindings(mode, DisplaySettings.Count).Select(ButtonLabels.FromBinding).ToArray(),
                 (int)Math.Clamp(DisplayBrightness, 0f, 15f));
@@ -130,6 +148,18 @@ public sealed class CompanionTool : ITool
 
     public void Dispose()
     {
+    }
+
+    private void ApplyDefaultLayout(IOutputMode mode)
+    {
+        try
+        {
+            new DefaultLayout(Driver, Keyboard, Screen).Apply(mode);
+        }
+        catch (Exception ex) // relies on internals of OpenTabletDriver, which may change
+        {
+            Log.Write(Name, $"Unable to use the default layout: {ex.Message}", LogLevel.Warning);
+        }
     }
 
     private static void Refresh(ICompositeDeviceHub root, BluetoothTabletHub hub)

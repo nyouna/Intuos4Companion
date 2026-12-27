@@ -99,7 +99,8 @@ public class BindingTests
 
         // Uses the default settings
         new CompanionTool().Initialize();
-        Assert.Equal(0, WheelModes.Index);
+        while (WheelModes.Index != 0)
+            WheelModes.Next();
         Assert.Equal(["scroll -120", "scroll 120"], Turn());
         app = "Adobe Photoshop 2026";
         Assert.Equal(["+Application+Equal", "-Equal-Application", "+Application+Minus", "-Minus-Application"], Turn());
@@ -108,7 +109,10 @@ public class BindingTests
         next.Press(null!, null!);
         Assert.Equal(["+RightBracket", "-RightBracket", "+LeftBracket", "-LeftBracket"], Turn());
         Assert.Equal(2, DisplaySettings.RingLight);
-        next.Press(null!, null!); // the fourth mode is empty
+        next.Press(null!, null!);
+        Assert.Equal(["+Shift+Application+Z", "-Z-Application-Shift", "+Application+Z", "-Z-Application"], Turn());
+        Assert.Equal(3, DisplaySettings.RingLight);
+        next.Press(null!, null!);
         Assert.Equal(0, WheelModes.Index);
         Assert.Equal(0, DisplaySettings.RingLight);
 
@@ -171,6 +175,17 @@ public class BindingTests
     [InlineData(null, "")]
     public void Shortcuts_CanBeWrittenNaturally(string? text, string keys) => Assert.Equal(keys, string.Join('+', KeyShortcut.Parse(text)));
 
+    [Theory]
+    [InlineData("Cmd+Shift+Z", "Cmd+Z", "Undo / Redo")]
+    [InlineData("⌘Z", "⇧⌘Z", "Undo / Redo")]
+    [InlineData("cmd =", "cmd -", "Zoom")]
+    [InlineData("[", "]", "Brush Size")]
+    [InlineData("cmd c", "cmd v", "Copy / Paste")]
+    [InlineData("cmd z", "", "Undo")]
+    [InlineData("cmd z", "cmd z", "Undo / Undo")]
+    public void CustomKeys_AreNamedLikeTheMatchingPreset(string clockwise, string counterclockwise, string label)
+        => Assert.Equal(label, WheelPresets.Get(WheelPresets.Custom, clockwise, counterclockwise).Label);
+
     [Fact]
     public void Wheel_HasDifferentCustomKeysInEachMode()
     {
@@ -184,7 +199,7 @@ public class BindingTests
 
         while (WheelModes.Index != 0)
             WheelModes.Next();
-        Assert.Equal(new WheelMode("Shift+Application+Z", "Application+Z", "Redo / Undo"), WheelModes.Current);
+        Assert.Equal(new WheelMode("Shift+Application+Z", "Application+Z", "Undo / Redo"), WheelModes.Current);
         WheelModes.Next();
         Assert.Equal(new WheelMode("Up", "", "↑"), WheelModes.Current);
         WheelModes.Next();
@@ -215,7 +230,7 @@ public class BindingTests
     private sealed class FakeInput : IVirtualKeyboard, IMouseScrollHandler
     {
         public List<string> Log { get; } = [];
-        public IEnumerable<string> SupportedKeys => ["Application", "Alt", "Equal", "Minus", "LeftBracket", "RightBracket"];
+        public IEnumerable<string> SupportedKeys => ["Application", "Alt", "Equal", "Minus", "LeftBracket", "RightBracket", "Shift", "Z"];
         public void Press(string key) => Log.Add("+" + key);
         public void Release(string key) => Log.Add("-" + key);
         public void Press(IEnumerable<string> keys) => Log.Add(string.Concat(keys.Select(k => "+" + k)));

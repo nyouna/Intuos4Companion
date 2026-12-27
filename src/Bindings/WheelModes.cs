@@ -99,8 +99,8 @@ public sealed class NextWheelModeBinding : IStateBinding
 [PluginName("Intuos4: Wheel Action"), SupportedPlatform(PluginPlatform.MacOS)]
 public sealed class WheelActionBinding : IStateBinding
 {
-    private const string Clockwise = "Clockwise";
-    private const string Counterclockwise = "Counterclockwise";
+    internal const string Clockwise = "Clockwise";
+    internal const string Counterclockwise = "Counterclockwise";
     private const int ScrollAmount = 120;
 
     // Applications in which the wheel zooms instead of scrolling, matched by the start of their name
