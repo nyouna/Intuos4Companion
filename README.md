@@ -1,5 +1,7 @@
 # Intuos4 Companion
 
+**[See all screenshots and pictures](docs/screenshots.md)**
+
 An [OpenTabletDriver](https://opentabletdriver.net) plugin that brings the features of the **Wacom Intuos4 Wireless (PTK-540WL)** to **macOS**:
 
 - **Bluetooth:** OpenTabletDriver supports this tablet over USB only. With this plugin it is detected over Bluetooth as the same tablet, so your existing area, pressure and binding settings apply to both connections.
@@ -7,6 +9,8 @@ An [OpenTabletDriver](https://opentabletdriver.net) plugin that brings the featu
 - **Wacom's button functions:** Show Settings, Precision Mode and Display Toggle.
 - **Wheel modes:** up to four configurable modes, switched with the center button and shown on the ring light. Scroll/zoom, layers and brush size by default.
 - **Battery:** the level is logged, with a notification when it is low.
+
+<img src="docs/tablet.jpg" width="450" alt="A Wacom PTK-540WL with the names of the button actions on its displays">
 
 ## Requirements
 
