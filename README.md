@@ -77,6 +77,8 @@ Each display shows the name of the action its button is bound to in **Auxiliary 
 
 To show something else, select **Intuos4 Companion - Label Overrides** in the **Tools** tab, tick **Enable** and enter a label for the button, counted from the top, or `-` to show nothing. Those left empty keep the name of the action.
 
+<img src="docs/label-overrides.png" width="720" alt="The label overrides of Intuos4 Companion in OpenTabletDriver, with a field for each of the eight buttons">
+
 The brightness can be set from 0 to 15 under **Intuos4 Companion**.
 
 Labels that are too wide are split into two lines, then made smaller. They are only sent over Bluetooth.
