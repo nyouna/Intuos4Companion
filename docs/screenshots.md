@@ -8,6 +8,12 @@ A PTK-540WL connected over Bluetooth, showing the actions of its buttons. The li
 
 <img src="tablet.jpg" width="450" alt="A Wacom PTK-540WL with the names of the button actions on its displays">
 
+## The wheel menu
+
+Pressing the wheel button shows the wheel modes on the first four displays. Here the second one, *Layers*, is selected, and the second light is on. The other displays keep showing the button actions.
+
+<img src="wheel-menu.jpg" width="450" alt="The wheel menu on a Wacom PTK-540WL: the first four displays show the wheel modes, with Layers selected">
+
 ## Button displays and wheel menu
 
 What the displays show, drawn with the code of the plugin: the button labels on the left, and the [wheel menu](../README.md#wheel-modes) on the right, with the current mode in inverted colors.

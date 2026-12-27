@@ -120,6 +120,8 @@ Over Bluetooth, the button displays are used as a menu to switch modes:
 2. Press it again to select the next mode.
 3. The menu closes 3 seconds after the last press, and the displays show the button labels again.
 
+<img src="docs/wheel-menu.jpg" width="450" alt="The wheel menu on a Wacom PTK-540WL: the first four displays show the wheel modes, with Layers selected">
+
 The duration can be changed under **Intuos4 Companion**. With 0, and over USB, pressing the button switches modes directly.
 
 The sensitivity of the wheel is set by the rotation threshold in its bindings.
