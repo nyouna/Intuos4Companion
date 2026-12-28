@@ -155,8 +155,16 @@ The sensitivity of the wheel is set by the rotation threshold in its bindings.
 
 To use it:
 
-1. Install the patched [OpenTabletDriver 0.6.8.1.1](https://github.com/nyouna/OpenTabletDriver/releases/tag/v0.6.8.1.1). It is an unofficial build of version 0.6.8.1 that only adds these keys. macOS treats it as a new app, so allow it again in **System Settings > Privacy & Security**.
-2. Select **Canvas rotation (Photoshop)** for one of the wheel modes, then click **Save** and **Apply**.
+1. Quit OpenTabletDriver and uninstall it, with `brew uninstall --cask opentabletdriver` if you installed it with Homebrew, or by moving it to the Trash. Your settings and plugins are kept.
+2. Install the patched version:
+
+   ```sh
+   brew install --cask yonote-org/tap/opentabletdriver-patched
+   ```
+
+   Or download [OpenTabletDriver 0.6.8.1.1](https://github.com/nyouna/OpenTabletDriver/releases/tag/v0.6.8.1.1) and move it to the Applications folder. It is an unofficial build of version 0.6.8.1 that only adds these keys.
+3. macOS treats it as a new app, so allow it again in **System Settings > Privacy & Security**: with **Open Anyway** after the first attempt to open it, then under **Input Monitoring** and **System & App Protection Override** (*Accessibility* on macOS 26 and earlier). If OpenTabletDriver is already listed there, remove it first.
+4. Select **Canvas rotation (Photoshop)** for one of the wheel modes, then click **Save** and **Apply**.
 
 Without the patch, this mode is disabled: it is skipped like one set to *Off*, and a notification tells you so when you select it. All other modes work with the official version. The plugin checks for the keys and not for the version, so any later version of OpenTabletDriver that includes them works as well. They were [proposed to OpenTabletDriver](https://github.com/OpenTabletDriver/OpenTabletDriver/pull/5416).
 
