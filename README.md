@@ -31,7 +31,13 @@ brew install --cask yonote-org/tap/intuos4-companion
 
 Restart OpenTabletDriver, select **Intuos4 Companion** in the **Tools** tab, tick **Enable**, then click **Save** and **Apply**.
 
-To update it:
+Optionally, install the patched version of OpenTabletDriver from the same tap. It is only needed for [canvas rotation in Photoshop](#canvas-rotation-in-photoshop), and replaces the official version, so uninstall that one first:
+
+```sh
+brew install --cask yonote-org/tap/opentabletdriver-patched
+```
+
+To update the plugin:
 
 ```sh
 brew update
