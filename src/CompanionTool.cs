@@ -25,6 +25,7 @@ public sealed class CompanionTool : ITool
     // detection, and so on forever.
     private static BluetoothTabletHub? _hub;
     private static Timer? _timer;
+    private static bool _hasWarnedAboutFunctionKeys;
 
     [Resolved]
     public IDriver? Driver { get; set; }
@@ -37,7 +38,12 @@ public sealed class CompanionTool : ITool
 
     private const string WheelToolTip =
         "What turning the wheel does while this segment of the ring light is on.\n" +
-        "Press the center button to show the modes, and again to select the next one. Those set to Off are skipped.";
+        "Press the center button to show the modes, and again to select the next one. Those set to Off are skipped.\n" +
+        WheelPresets.PhotoshopRotation + " needs a version of OpenTabletDriver that supports F13 and F14, see the README.";
+
+    internal const string FunctionKeysWarning =
+        "'" + WheelPresets.PhotoshopRotation + "' is disabled, because this version of OpenTabletDriver can't send F13 and F14. " +
+        "Install a version that supports them, such as 0.6.8.1.1: https://github.com/yonote-org/Intuos4Companion#canvas-rotation-in-photoshop";
 
     private const string KeysPlaceholder = "Only for " + WheelPresets.Custom + ", e.g. ⌘Z or Cmd+Z";
 
@@ -117,12 +123,14 @@ public sealed class CompanionTool : ITool
         }
 
         WheelModes.MenuDuration = TimeSpan.FromSeconds(Math.Clamp(ShowWheelMode, 0f, 60f));
+        var hasFunctionKeys = FunctionKeys.AreSupported(Keyboard);
+        WarnAboutFunctionKeys(hasFunctionKeys);
         WheelModes.Configure(
         [
-            WheelPresets.Get(Wheel1, Wheel1Clockwise, Wheel1Counterclockwise),
-            WheelPresets.Get(Wheel2, Wheel2Clockwise, Wheel2Counterclockwise),
-            WheelPresets.Get(Wheel3, Wheel3Clockwise, Wheel3Counterclockwise),
-            WheelPresets.Get(Wheel4, Wheel4Clockwise, Wheel4Counterclockwise)
+            WheelPresets.Get(Wheel1, Wheel1Clockwise, Wheel1Counterclockwise, hasFunctionKeys),
+            WheelPresets.Get(Wheel2, Wheel2Clockwise, Wheel2Counterclockwise, hasFunctionKeys),
+            WheelPresets.Get(Wheel3, Wheel3Clockwise, Wheel3Counterclockwise, hasFunctionKeys),
+            WheelPresets.Get(Wheel4, Wheel4Clockwise, Wheel4Counterclockwise, hasFunctionKeys)
         ]);
 
         if (_hub != null)
@@ -148,6 +156,16 @@ public sealed class CompanionTool : ITool
 
     public void Dispose()
     {
+    }
+
+    /// <summary>Warns once when the mode is selected, not each time the settings are applied or the tablet is detected.</summary>
+    private void WarnAboutFunctionKeys(bool hasFunctionKeys)
+    {
+        var isMissing = !hasFunctionKeys && new[] { Wheel1, Wheel2, Wheel3, Wheel4 }.Contains(WheelPresets.PhotoshopRotation);
+        if (isMissing && !_hasWarnedAboutFunctionKeys)
+            Log.WriteNotify(Name, FunctionKeysWarning, LogLevel.Warning);
+
+        _hasWarnedAboutFunctionKeys = isMissing;
     }
 
     private void ApplyDefaultLayout(IOutputMode mode)

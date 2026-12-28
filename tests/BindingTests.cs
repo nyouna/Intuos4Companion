@@ -135,7 +135,7 @@ public class BindingTests
     public void WheelPresets_AreValidChoicesWithSupportedKeys()
     {
         // Names used by the macOS keyboard of OpenTabletDriver
-        string[] keys = ["Application", "Alt", "Control", "Shift", "Equal", "Minus", "LeftBracket", "RightBracket", "D4", "D6", "Tab", "Z", "VolumeUp", "VolumeDown"];
+        string[] keys = ["Application", "Alt", "Control", "Shift", "Equal", "Minus", "LeftBracket", "RightBracket", "D4", "D6", "F13", "F14", "Tab", "Z", "VolumeUp", "VolumeDown"];
         string[] special = [WheelMode.ScrollOrZoom, WheelMode.ScrollUp, WheelMode.ScrollDown];
         var tool = new CompanionTool();
         Assert.All([tool.Wheel1, tool.Wheel2, tool.Wheel3, tool.Wheel4], name => Assert.Contains(name, CompanionTool.WheelModeNames));
@@ -150,6 +150,63 @@ public class BindingTests
         Assert.False(WheelPresets.Get(WheelPresets.Off, "Ignored", "Ignored").IsEnabled);
         Assert.False(WheelPresets.Get(null, "Ignored", "Ignored").IsEnabled);
         Assert.False(WheelPresets.Get(WheelPresets.Custom, "", null).IsEnabled);
+    }
+
+    [Fact]
+    public void PhotoshopRotation_NeedsFunctionKeys()
+    {
+        var input = new FakeInput();
+        Assert.False(FunctionKeys.AreSupported(input));
+        Assert.False(FunctionKeys.AreSupported(null)); // OpenTabletDriver.Desktop is not loaded in the tests
+        Assert.False(WheelPresets.Get(WheelPresets.PhotoshopRotation, null, null, false).IsEnabled);
+        Assert.True(WheelPresets.Get("Canvas rotation (Krita)", null, null, false).IsEnabled);
+
+        var warnings = new List<string>();
+        void OnOutput(object? sender, OpenTabletDriver.Plugin.Logging.LogMessage message)
+        {
+            if (message.Message == CompanionTool.FunctionKeysWarning && message.Notification)
+                warnings.Add(message.Message);
+        }
+
+        Log.Output += OnOutput;
+        try
+        {
+            void Apply(string mode) => new CompanionTool { Wheel1 = mode, Wheel2 = "Volume", Wheel3 = WheelPresets.Off, Wheel4 = WheelPresets.Off, Keyboard = input }.Initialize();
+
+            // Disabled with a single warning, however often the settings are applied
+            Apply(WheelPresets.PhotoshopRotation);
+            Apply(WheelPresets.PhotoshopRotation);
+            Assert.Single(warnings);
+            Assert.Equal("Volume", WheelModes.Current!.Label);
+            WheelModes.Next();
+            Assert.Equal("Volume", WheelModes.Current!.Label);
+
+            // Warns again when it is selected again
+            Apply("Zoom");
+            Apply(WheelPresets.PhotoshopRotation);
+            Assert.Equal(2, warnings.Count);
+
+            // Works if OpenTabletDriver has the keys
+            input.ExtraKeys = ["F13", "F14"];
+            Assert.True(FunctionKeys.AreSupported(input));
+            Apply(WheelPresets.PhotoshopRotation);
+            Assert.Equal(2, warnings.Count);
+            while (WheelModes.Index != 0)
+                WheelModes.Next();
+            Assert.Equal("Canvas Rotation", WheelModes.Current!.Label);
+            foreach (var direction in WheelActionBinding.Directions)
+                new WheelActionBinding { Keyboard = input, Pointer = input, Direction = direction }.Press(null!, null!);
+            Assert.Equal(["+Alt+F13", "-F13-Alt", "+Alt+F14", "-F14-Alt"], input.Log);
+        }
+        finally
+        {
+            Log.Output -= OnOutput;
+            WheelModes.Configure([]);
+            DisplaySettings.RingLight = 0;
+            new CompanionTool().Initialize();
+            while (WheelModes.Index != 0)
+                WheelModes.Next();
+        }
     }
 
     [Theory]
@@ -230,7 +287,8 @@ public class BindingTests
     private sealed class FakeInput : IVirtualKeyboard, IMouseScrollHandler
     {
         public List<string> Log { get; } = [];
-        public IEnumerable<string> SupportedKeys => ["Application", "Alt", "Equal", "Minus", "LeftBracket", "RightBracket", "Shift", "Z"];
+        public string[] ExtraKeys { get; set; } = [];
+        public IEnumerable<string> SupportedKeys => ["Application", "Alt", "Equal", "Minus", "LeftBracket", "RightBracket", "Shift", "Z", .. ExtraKeys];
         public void Press(string key) => Log.Add("+" + key);
         public void Release(string key) => Log.Add("-" + key);
         public void Press(IEnumerable<string> keys) => Log.Add(string.Concat(keys.Select(k => "+" + k)));

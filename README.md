@@ -16,7 +16,7 @@ An [OpenTabletDriver](https://opentabletdriver.net) plugin that brings the featu
 ## Requirements
 
 - macOS
-- OpenTabletDriver 0.6.8.1 (other versions are untested)
+- OpenTabletDriver 0.6.8.1 (other versions are untested). [Canvas rotation in Photoshop](#canvas-rotation-in-photoshop) needs a patched version.
 - A PTK-540WL (USB ID `056A:00BC`, Bluetooth ID `056A:00BD`)
 
 Tested on an Apple silicon Mac (Darwin 27.3.0) with OpenTabletDriver 0.6.8.1.
@@ -128,6 +128,7 @@ The wheel has up to four modes, one for each segment of the ring light. They are
 | Brush hardness (Photoshop) | ⇧] | ⇧[ |
 | Layers (Photoshop) (default of mode 2) | ⌥] | ⌥[ |
 | Canvas rotation (Krita) | 6 | 4 |
+| Canvas rotation (Photoshop), [only with a patched OpenTabletDriver](#canvas-rotation-in-photoshop) | ⌥F13 | ⌥F14 |
 | Undo and redo (default of mode 4) | ⇧⌘Z | ⌘Z |
 | Switch tabs | ⌃Tab | ⌃⇧Tab |
 | Volume | Up | Down |
@@ -147,6 +148,19 @@ Over Bluetooth, the button displays are used as a menu to switch modes:
 The duration can be changed under **Intuos4 Companion**. With 0, and over USB, pressing the button switches modes directly.
 
 The sensitivity of the wheel is set by the rotation threshold in its bindings.
+
+#### Canvas rotation in Photoshop
+
+**This only works if your OpenTabletDriver contains the patch for the full set of function keys (F13 to F19).** Photoshop rotates the canvas with ⌥F13 and ⌥F14, by 5° each, but the official OpenTabletDriver 0.6.8.1 can only send F1 to F12 on macOS.
+
+To use it:
+
+1. Install the patched [OpenTabletDriver 0.6.8.1.1](https://github.com/nyouna/OpenTabletDriver/releases/tag/v0.6.8.1.1). It is an unofficial build of version 0.6.8.1 that only adds these keys. macOS treats it as a new app, so allow it again in **System Settings > Privacy & Security**.
+2. Select **Canvas rotation (Photoshop)** for one of the wheel modes, then click **Save** and **Apply**.
+
+Without the patch, this mode is disabled: it is skipped like one set to *Off*, and a notification tells you so when you select it. All other modes work with the official version. The plugin checks for the keys and not for the version, so any later version of OpenTabletDriver that includes them works as well. They were [proposed to OpenTabletDriver](https://github.com/OpenTabletDriver/OpenTabletDriver/pull/5416).
+
+These shortcuts are not documented by Adobe, and have not been tested with this plugin in Photoshop yet. If they don't work for you, please [open an issue](https://github.com/yonote-org/Intuos4Companion/issues).
 
 ### Button displays
 
@@ -190,6 +204,7 @@ As soon as you set an action for one of the buttons, only your own are used for 
 | The tablet is not detected | Check that it is listed as *connected* in the Bluetooth settings, and that the tool is enabled and applied. If it does not connect, remove it from the list and pair it again. |
 | `macOS denied access to the tablet` | Allow OpenTabletDriver in **System Settings > Privacy & Security > Input Monitoring**, then restart it. |
 | `More than 1 matching device has been found` | The tablet is available through more than one connection or plugin. Use either USB or Bluetooth, and only one plugin that adds Bluetooth support. |
+| `Canvas rotation (Photoshop)` is disabled | OpenTabletDriver can't send F13 and F14. Install a [version with the patch](#canvas-rotation-in-photoshop). |
 | It still runs after being disabled | Disabling the tool takes effect after restarting OpenTabletDriver. |
 
 ## Limitations
@@ -197,6 +212,7 @@ As soon as you set an action for one of the buttons, only your own are used for 
 - Only macOS and the PTK-540WL are supported.
 - Labels are not sent over USB.
 - Wacom's Radial Menu is not available, and there is no default for its canvas rotation mode of the wheel.
+- Canvas rotation in Photoshop needs a [patched OpenTabletDriver](#canvas-rotation-in-photoshop).
 
 ## How it works
 
