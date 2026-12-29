@@ -9,6 +9,7 @@ An [OpenTabletDriver](https://opentabletdriver.net) plugin that brings the featu
 - **Wacom's button functions:** Show Settings, Precision Mode and Display Toggle.
 - **Wheel modes:** up to four configurable modes, switched with the center button and shown on the ring light. Scroll/zoom, layers, brush size and undo/redo by default.
 - **Ready to use:** a default layout close to that of Wacom's driver, until you set your own actions.
+- **Hidden Dock:** the pen reveals it at the edge of the screen, which OpenTabletDriver 0.6.8.1 [often doesn't do](#hidden-dock).
 - **Battery:** the level is logged, with a notification when it is low.
 
 <img src="docs/tablet.jpg" width="450" alt="A Wacom PTK-540WL with the names of the button actions on its displays">
@@ -168,13 +169,19 @@ To use it:
    brew install --cask yonote-org/tap/opentabletdriver-patched
    ```
 
-   Or download [OpenTabletDriver 0.6.8.1.1](https://github.com/nyouna/OpenTabletDriver/releases/tag/v0.6.8.1.1) and move it to the Applications folder. It is an unofficial build of version 0.6.8.1 that only adds these keys.
+   Or download [OpenTabletDriver 0.6.8.1.2](https://github.com/nyouna/OpenTabletDriver/releases/tag/v0.6.8.1.2) and move it to the Applications folder. It is an unofficial build of version 0.6.8.1 that adds these keys, and the [fix for the hidden Dock](#hidden-dock) that is also part of this plugin.
 3. macOS treats it as a new app, so allow it again in **System Settings > Privacy & Security**: with **Open Anyway** after the first attempt to open it, then under **Input Monitoring** and **System & App Protection Override** (*Accessibility* on macOS 26 and earlier). If OpenTabletDriver is already listed there, remove it first.
 4. Select **Canvas rotation (Photoshop)** for one of the wheel modes, then click **Save** and **Apply**.
 
 Without the patch, this mode is disabled: it is skipped like one set to *Off*, and a notification tells you so when you select it. All other modes work with the official version. The plugin checks for the keys and not for the version, so any later version of OpenTabletDriver that includes them works as well. They were [proposed to OpenTabletDriver](https://github.com/OpenTabletDriver/OpenTabletDriver/pull/5416).
 
 These shortcuts are not documented by Adobe, and have not been tested with this plugin in Photoshop yet. If they don't work for you, please [open an issue](https://github.com/yonote-org/Intuos4Companion/issues).
+
+### Hidden Dock
+
+If the Dock is hidden automatically, moving the pen to the edge of the screen should reveal it. With OpenTabletDriver 0.6.8.1 this [often doesn't work](https://github.com/OpenTabletDriver/OpenTabletDriver/issues/4726), because it moves the cursor one pixel too far, or further if displays with different sizes are mapped together.
+
+The plugin keeps the cursor on the nearest display instead. There is nothing to set up: it works while **Intuos4 Companion** is enabled, in Absolute Mode, with the official and the patched version of OpenTabletDriver. The patched version 0.6.8.1.2 does the same by itself, for all tablets.
 
 ### Button displays
 
@@ -218,6 +225,7 @@ As soon as you set an action for one of the buttons, only your own are used for 
 | The tablet is not detected | Check that it is listed as *connected* in the Bluetooth settings, and that the tool is enabled and applied. If it does not connect, remove it from the list and pair it again. |
 | `macOS denied access to the tablet` | Allow OpenTabletDriver in **System Settings > Privacy & Security > Input Monitoring**, then restart it. |
 | `More than 1 matching device has been found` | The tablet is available through more than one connection or plugin. Use either USB or Bluetooth, and only one plugin that adds Bluetooth support. |
+| The pen doesn't reveal the hidden Dock | Update the plugin to version 2.2.1 or later, and check that the tool is enabled and applied. |
 | `Canvas rotation (Photoshop)` is disabled | OpenTabletDriver can't send F13 and F14. Install a [version with the patch](#canvas-rotation-in-photoshop). |
 | It still runs after being disabled | Disabling the tool takes effect after restarting OpenTabletDriver. |
 

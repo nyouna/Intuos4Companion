@@ -43,7 +43,7 @@ public sealed class CompanionTool : ITool
 
     internal const string FunctionKeysWarning =
         "'" + WheelPresets.PhotoshopRotation + "' is disabled, because this version of OpenTabletDriver can't send F13 and F14. " +
-        "Install a version that supports them, such as 0.6.8.1.1: https://github.com/yonote-org/Intuos4Companion#canvas-rotation-in-photoshop";
+        "Install a version that supports them, such as 0.6.8.1.2: https://github.com/yonote-org/Intuos4Companion#canvas-rotation-in-photoshop";
 
     private const string KeysPlaceholder = "Only for " + WheelPresets.Custom + ", e.g. ⌘Z or Cmd+Z";
 
@@ -116,6 +116,8 @@ public sealed class CompanionTool : ITool
         {
             if (UseDefaultLayout)
                 ApplyDefaultLayout(mode);
+
+            ScreenEdges.AddTo(mode, Screen);
 
             DisplaySettings.Configure(
                 ButtonLabels.GetBindings(mode, DisplaySettings.Count).Select(ButtonLabels.FromBinding).ToArray(),
